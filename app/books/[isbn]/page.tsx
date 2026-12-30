@@ -6,17 +6,25 @@ import ShelfButton from "@/components/ShelfButton";
 import { getSessionUser } from "@/lib/auth/session";
 import { defaultProviders, findBook } from "@/lib/books/service";
 import { toIsbn13 } from "@/lib/books/normalize";
+import { loadBookView } from "@/lib/library/book-view";
 import { getShelfItem, listReviews } from "@/lib/library/store";
 import styles from "./page.module.css";
 
 const loadBook = cache((isbn13: string) => findBook(isbn13, defaultProviders()));
 
 // 서재나 리뷰를 못 읽어도 책 정보는 보여준다.
-async function loadLibrary(uid: string | undefined, isbn13: string) {
+async function loadShelfItem(uid: string | undefined, isbn13: string) {
+  if (!uid) return null;
+  return getShelfItem(uid, isbn13).catch((error: Error) => {
+    console.error(`shelf read failed: ${error.message}`);
+    return undefined;
+  });
+}
+
+async function loadReviews(uid: string | undefined, isbn13: string) {
   try {
-    const [shelf, reviews] = await Promise.all([uid ? getShelfItem(uid, isbn13) : null, listReviews(isbn13)]);
+    const reviews = await listReviews(isbn13);
     return {
-      status: shelf?.status ?? null,
       reviews: reviews.map(({ uid: author, nickname, rating, text }) => ({
         nickname,
         rating,
@@ -34,10 +42,11 @@ export default async function BookPage({ params }: { params: Promise<{ isbn: str
   const { isbn } = await params;
   const isbn13 = toIsbn13(isbn);
   if (!isbn13 || isbn13 !== isbn) notFound();
-  const book = await loadBook(isbn13);
-  if (!book) notFound();
   const user = await getSessionUser();
-  const library = await loadLibrary(user?.uid, isbn13);
+  const saved = await loadShelfItem(user?.uid, isbn13);
+  const book = await loadBookView(() => loadBook(isbn13), saved ?? null);
+  if (!book) notFound();
+  const library = await loadReviews(user?.uid, isbn13);
 
   return (
     <article className="page">
@@ -47,9 +56,9 @@ export default async function BookPage({ params }: { params: Promise<{ isbn: str
           <h1>{book.title}</h1>
           <p>{book.authors}</p>
           <p className="muted">
-            {book.publisher} · ISBN {book.isbn13}
+            {book.publisher && `${book.publisher} · `}ISBN {book.isbn13}
           </p>
-          {library && <ShelfButton isbn13={isbn13} status={library.status} />}
+          {saved !== undefined && <ShelfButton isbn13={isbn13} status={saved?.status ?? null} />}
         </div>
       </header>
       {book.description && (
@@ -61,8 +70,9 @@ export default async function BookPage({ params }: { params: Promise<{ isbn: str
       {library ? (
         <Reviews key={user?.uid ?? "guest"} isbn13={isbn13} reviews={library.reviews} />
       ) : (
-        <p className="error">서재와 리뷰를 불러오지 못했습니다.</p>
+        <p className="error">리뷰를 불러오지 못했습니다.</p>
       )}
+      {saved === undefined && <p className="error">서재를 불러오지 못했습니다.</p>}
       {book.source === "nl" && <p className="muted">국립중앙도서관 OpenAPI</p>}
     </article>
   );

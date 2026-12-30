@@ -40,7 +40,8 @@ export function createGoogleProvider(key: string, fetcher: typeof fetch = fetch)
     }).toString();
     const body = parseJson(await getText(url, fetcher)) as { totalItems?: number; items?: Volume[] };
     const books = (body.items ?? []).map(toBook).filter((b): b is Book => b !== null);
-    return { books, total: books.length ? (body.totalItems ?? books.length) : 0 };
+    // ISBN 없는 항목을 거른 쪽이 비어도 다음 쪽은 남아 있을 수 있다.
+    return { books, total: body.items?.length ? (body.totalItems ?? books.length) : 0 };
   }
 
   return {

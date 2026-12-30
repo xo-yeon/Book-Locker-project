@@ -3,6 +3,7 @@ import type { Book } from "@/lib/books/types";
 import { REVIEW_MAX, SHELF_STATUSES, type ActionResult, type Review, type ShelfItem, type ShelfStatus } from "./schema";
 
 export interface LibraryWriter {
+  getShelfItem(uid: string, isbn13: string): Promise<ShelfItem | null>;
   setShelf(uid: string, item: ShelfItem): Promise<unknown>;
   removeShelf(uid: string, isbn13: string): Promise<unknown>;
   setReview(isbn13: string, review: Review): Promise<unknown>;
@@ -34,7 +35,8 @@ export function createLibraryService(store: LibraryWriter, findBook: (isbn13: st
     setShelf: (user: User, isbn: unknown, status: unknown) =>
       run(user, isbn, async ({ uid }, isbn13) => {
         if (!SHELF_STATUSES.includes(status as ShelfStatus)) return invalid;
-        const book = await findBook(isbn13);
+        const saved = await store.getShelfItem(uid, isbn13);
+        const book = saved ?? (await findBook(isbn13));
         if (!book) return invalid;
         const { title, authors, coverUrl } = book;
         await store.setShelf(uid, {

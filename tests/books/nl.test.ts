@@ -46,3 +46,8 @@ test("docs 배열이 없는 JSON은 BookProviderError", async () => {
     BookProviderError,
   );
 });
+
+test("항목이 모두 ISBN이 없어도 총건수는 유지한다", async () => {
+  const body = JSON.stringify({ TOTAL_COUNT: "300", docs: [{ ...record, EA_ISBN: "" }] });
+  expect(await createNlProvider("k", reply(body)).search("옛책", 1)).toMatchObject({ books: [], total: 300 });
+});

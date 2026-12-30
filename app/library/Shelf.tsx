@@ -3,10 +3,10 @@
 import { useState } from "react";
 import BookRow from "@/components/BookRow";
 import styles from "@/components/Library.module.css";
-import { SHELF_STATUSES, STATUS_LABELS, type ShelfItem, type ShelfStatus } from "@/lib/library/schema";
+import { defaultTab, SHELF_STATUSES, STATUS_LABELS, type ShelfItem, type ShelfStatus } from "@/lib/library/schema";
 
 export default function Shelf({ items }: { items: ShelfItem[] }) {
-  const [tab, setTab] = useState<ShelfStatus>("reading");
+  const [tab, setTab] = useState<ShelfStatus>(() => defaultTab(items));
   const shown = items.filter((item) => item.status === tab);
 
   return (

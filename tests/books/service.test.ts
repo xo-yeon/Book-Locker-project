@@ -47,5 +47,16 @@ test("모두 0건이면 빈 결과", async () => {
 test("findBook: 실패를 넘기고 찾는다. 모두 실패면 throw, 없으면 null", async () => {
   expect((await findBook("x", [provider("nl", "throw"), provider("google", [book("google")])]))?.source).toBe("google");
   await expect(findBook("x", [provider("nl", "throw")])).rejects.toBeInstanceOf(BookProviderError);
-  expect(await findBook("x", [provider("nl", "throw"), provider("google", [])])).toBeNull();
+  expect(await findBook("x", [provider("nl", []), provider("google", [])])).toBeNull();
+});
+
+test("한 곳이 실패하고 다른 곳이 0건이면 '없음'이 아니라 실패", async () => {
+  const providers = [provider("nl", "throw"), provider("google", [])];
+  await expect(findBook("x", providers)).rejects.toBeInstanceOf(BookProviderError);
+  await expect(searchBooks("a", 1, providers)).rejects.toBeInstanceOf(BookProviderError);
+});
+
+test("보여줄 책이 없는 쪽이면 총건수가 있는 결과를 남긴다", async () => {
+  const filtered: BookProvider = { ...provider("nl", []), search: async () => ({ books: [], total: 300, source: "nl" }) };
+  expect((await searchBooks("a", 1, [filtered, provider("google", [])])).total).toBe(300);
 });

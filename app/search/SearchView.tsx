@@ -58,7 +58,11 @@ export default function SearchView() {
       {query && result && (
         <>
           {result.books.length === 0 ? (
-            <p>&apos;{query}&apos;에 대한 도서 검색 결과가 없습니다.</p>
+            <p>
+              {page * PAGE_SIZE < result.total
+                ? "이 쪽에는 표시할 책이 없습니다. 다음 쪽을 확인해 주세요."
+                : `'${query}'에 대한 도서 검색 결과가 없습니다.`}
+            </p>
           ) : (
             <BookRow books={result.books} />
           )}

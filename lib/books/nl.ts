@@ -33,7 +33,7 @@ export function createNlProvider(key: string, fetcher: typeof fetch = fetch): Bo
     // 최상위 모양이 문서에 없어 docs로 가정한다. 키 승인 후 실제 응답으로 확인한다.
     if (!Array.isArray(body.docs)) throw new BookProviderError("unexpected response");
     const books = body.docs.map(toBook).filter((b): b is Book => b !== null);
-    return { books, total: books.length ? Number(body.TOTAL_COUNT) || books.length : 0 };
+    return { books, total: body.docs.length ? Number(body.TOTAL_COUNT) || books.length : 0 };
   }
 
   return {

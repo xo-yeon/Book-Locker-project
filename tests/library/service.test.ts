@@ -14,6 +14,7 @@ const book = {
 };
 
 const store = {
+  getShelfItem: vi.fn(),
   setShelf: vi.fn(),
   removeShelf: vi.fn(),
   setReview: vi.fn(),
@@ -97,4 +98,13 @@ test("저장이나 조회가 실패하면 failed", async () => {
   expect(await service.removeShelf(user, ISBN)).toEqual(failed);
   findBook.mockRejectedValue(new Error("api"));
   expect(await service.setShelf(user, ISBN, "want")).toEqual(failed);
+});
+
+test("이미 담은 책은 도서 API 없이 상태만 바꾼다", async () => {
+  const saved = { isbn13: ISBN, title: "저장된 제목", authors: "a", coverUrl: null, status: "want", updatedAt: 1 };
+  store.getShelfItem.mockResolvedValue(saved);
+  findBook.mockRejectedValue(new Error("api down"));
+  expect(await service.setShelf(user, ISBN, "done")).toEqual({ ok: true });
+  expect(findBook).not.toHaveBeenCalled();
+  expect(store.setShelf).toHaveBeenCalledWith("me", { ...saved, status: "done", updatedAt: expect.any(Number) });
 });

@@ -68,3 +68,8 @@ test("getByIsbn은 일치하는 책만 돌려준다", async () => {
   expect((await provider.getByIsbn("9788936434120"))?.isbn13).toBe("9788936434120");
   expect(await provider.getByIsbn("9788936433598")).toBeNull();
 });
+
+test("항목이 모두 ISBN이 없어도 총건수는 유지한다", async () => {
+  const result = await createGoogleProvider("k", reply({ totalItems: 300, items: [item([])] })).search("옛책", 1);
+  expect(result).toMatchObject({ books: [], total: 300 });
+});
