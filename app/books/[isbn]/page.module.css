@@ -1,0 +1,10 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.description {
+  max-width: 70ch;
+  line-height: 1.8;
+  white-space: pre-line;
+}
