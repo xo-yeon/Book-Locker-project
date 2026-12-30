@@ -1,81 +1,43 @@
-## 💧 북라커(picogram)
+# 북라커
 
+책을 찾고, 담고, 읽는 곳. 2022년의 전자책 쇼핑몰을 다시 만드는 중입니다.
 
-✈ [데모사이트 보러가기](https://book-locker-project.vercel.app/) ✈
+## 지금 되는 것
 
-<br/>
+- 도서 검색과 상세 (국립중앙도서관 OpenAPI, Google Books)
+- 이메일 로그인
+- 내 서재: 읽고 싶음 / 읽는 중 / 다 읽음
+- 별점과 리뷰
 
->
-> ###  💡 프로젝트 설명 📝
->
+## 앞으로
 
-<br/>
+- 저작권이 만료된 도서·만화 뷰어
+- AI 기능 (추천, 스포일러 없는 요약, 번역)
 
-  🎁 다양한 도서를 결제하고 소장하고 싶은 마음에서 시작된 프로젝트입니다. 
-      
-<br/><br/>
+## 실행
 
->
-> ###  ⚙️ 주요 기능 ⚙️
->
+Node 22 이상.
 
-<br/>
+```bash
+npm install
+cp .env.example .env.local   # 값 채우기
+npm run dev
+```
 
-  ✔️ 회원가입
-    
-  ✔️ 로그인/로그아웃
-    
-  ✔️ 장바구니에 담기
-  
-  ✔️ 도서 검색
-  
-  ✔️ 간단한 결재 시스템 (충전하기 버튼으로 소지금이 추가됩니다.)
-  
-  ✔️ 댓글달기
-  
-  ✔️ 파이어베이즈 데이터 읽기/생성
-  
-  
-<br/><br/>
+| 변수 | 내용 |
+|---|---|
+| `NEXT_PUBLIC_FIREBASE_*` | Firebase 웹 앱 설정 |
+| `FIREBASE_SERVICE_ACCOUNT` | 서비스 계정 JSON을 base64 한 줄로. 비밀 값 |
+| `GOOGLE_BOOKS_API_KEY` | Books API 키 |
+| `NL_API_KEY` | 국립중앙도서관 인증키 (없으면 Google Books만 사용) |
 
->
-> ###  ✒️ 아키텍처 📐
->
+```bash
+npm test
+npm run typecheck
+npm run lint
+```
 
-<br/>
+## 구조
 
-<img src="https://firebasestorage.googleapis.com/v0/b/booklocker-981a5.appspot.com/o/%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98.jpg?alt=media&token=e02dbee7-0d18-40d4-ac11-328c8d5a88de"/>
-
-<br/><br/>
-
->
-> ###  🔧 기술 스택 🔧
->
-
-<br/>
-
-<p>
-  <img src="https://img.shields.io/badge/react-61DAFB?style=for-the-badge&logo=react&logoColor=black"> 
-  <img src="https://img.shields.io/badge/next.js-000000?style=for-the-badge&logo=next.js&logoColor=white">
-  <img src="https://img.shields.io/badge/redux-764ABC?style=for-the-badge&logo=redux&logoColor=white"/>
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black"/>
-  <img src="https://img.shields.io/badge/vercel-000000?style=for-the-badge&logo=vercel&logoColor=white"/>
-</p>
-
-<br/><br/>
-
->
-> ###  🔔 개선사항 🔔
->
-
-<br/>
-
-  ✔️ 라이브러리에서 이동가능한 책뷰어 기능 추가
-  
-  ✔️ 프로덕트 페이지 반응형
-  
-  ✔️ 렌더링 최적화
-
+Next.js(App Router) 서버가 도서 API와 Firestore를 모두 담당합니다. 브라우저는 Firebase를 로그인에만 쓰고,
+Firestore 규칙(`firestore.rules`)은 직접 접근을 모두 거부합니다.
