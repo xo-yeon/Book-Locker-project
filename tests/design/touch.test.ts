@@ -17,6 +17,8 @@ describe("좁은 화면에서 누르는 곳은 40px 이상", () => {
     ["components/NavBar.module.css", ".account button"],
     ["app/read/[slug]/Viewer.module.css", ".back"],
     ["app/read/[slug]/Viewer.module.css", ".tools button"],
+    ["app/read/[slug]/Viewer.module.css", ".foot button"],
+    ["app/read/[slug]/Viewer.module.css", ".panel button"],
   ])("%s %s", (file, selector) => {
     expect(tall(file, selector)).toBe(true);
   });

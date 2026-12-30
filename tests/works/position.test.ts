@@ -26,3 +26,11 @@ test("더 최근 위치를 쓴다", () => {
   expect(newerPosition(null, old)).toBe(old);
   expect(newerPosition(null, null)).toBeNull();
 });
+
+test("문단 안 위치는 0 이상 1 미만, 없으면 남기지 않는다", () => {
+  expect(clampPosition(text, { block: 3, offset: 0.5 }).offset).toBe(0.5);
+  expect(clampPosition(text, { block: 3, offset: 7 }).offset).toBeLessThan(1);
+  expect(clampPosition(text, { block: 3, offset: -1 })).not.toHaveProperty("offset");
+  expect(clampPosition(text, { block: 3 })).not.toHaveProperty("offset");
+  expect(clampPosition(comic, { offset: 0.5 })).not.toHaveProperty("offset");
+});

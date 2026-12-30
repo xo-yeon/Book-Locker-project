@@ -29,7 +29,7 @@ export function usePosition(work: Work, server: Position | null) {
       server,
       detached: !uid && signedIn.current ? (last.current ?? undefined) : undefined,
       store,
-      save: (chapter, block) => savePosition(work.slug, chapter, block),
+      save: (chapter, block, offset) => savePosition(work.slug, chapter, block, offset),
       load: () => loadPosition(work.slug),
     });
     keeper.current = next;
@@ -54,8 +54,8 @@ export function usePosition(work: Work, server: Position | null) {
     };
   }, [work, server, uid]);
 
-  const move = useCallback((chapter: number, block: number) => {
-    const next = keeper.current?.move(chapter, block);
+  const move = useCallback((chapter: number, block: number, offset?: number) => {
+    const next = keeper.current?.move(chapter, block, offset);
     if (!next) return;
     last.current = next;
     setPosition(next);

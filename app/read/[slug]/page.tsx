@@ -18,17 +18,5 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     : null;
   const Viewer = work.kind === "comic" ? ComicViewer : TextViewer;
 
-  return (
-    <article className="page">
-      <Viewer key={work.slug} work={work} saved={saved} />
-      <footer className="muted" style={{ maxWidth: "34em", margin: "32px auto 0", fontSize: 12 }}>
-        <p>
-          {work.rights} (확인일 {work.checkedAt}) ·{" "}
-          <a href={work.sourceUrl} target="_blank" rel="noreferrer">
-            출처
-          </a>
-        </p>
-      </footer>
-    </article>
-  );
+  return <Viewer key={work.slug} work={work} saved={saved} />;
 }

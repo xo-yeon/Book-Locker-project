@@ -11,43 +11,100 @@
   display: block;
 }
 
+/* 선반 위에 선 책. 옆 책의 선반과 이어지도록 칸 사이의 절반씩 내민다. */
+.stand {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 2 / 3.1;
+  margin-bottom: 14px;
+  padding-right: 8px;
+}
+.stand::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: -11px;
+  left: -11px;
+  height: 10px;
+  background: linear-gradient(#8a6a48, #5e4430);
+  box-shadow: 0 8px 10px -6px #0007;
+}
 .cover {
   position: relative;
   width: 100%;
-  aspect-ratio: 2 / 3;
-  padding: 6px;
-  overflow: hidden;
-  border: 1px solid var(--rule);
+  height: 100%;
+  border-radius: 2px 3px 3px 2px;
+  box-shadow: 8px 5px 10px -5px #0008;
   container-type: inline-size;
+}
+/* 책등의 홈 */
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 10%;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(90deg, #0006, #0001 45%, #fff3 70%, #0005 88%, #0000);
+}
+/* 책장(종이 두께) */
+.cover::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 1px;
+  left: 100%;
+  width: 7px;
+  border-radius: 0 2px 2px 0;
+  background: repeating-linear-gradient(90deg, #fbf7ec 0 1px, #c3b89f 1px 2px);
 }
 .cover img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
-.paper {
-  background: #f0ebe0;
-  color: #14120f;
+.red {
+  height: 95%;
+  background-color: #5a1f1a;
+  color: #e9d9ae;
 }
-.ink {
-  background: #14120f;
-  color: #f0ebe0;
+.green {
+  background-color: #1f3a32;
+  color: #e9d9ae;
 }
-.seal {
-  background: #b23a18;
-  color: #fff4ea;
+.blue {
+  height: 92%;
+  background-color: #1d2a44;
+  color: #e9d9ae;
+}
+.ochre {
+  height: 97%;
+  background-color: #6e511d;
+  color: #f6e9c4;
+}
+.black {
+  background-color: #2a2622;
+  color: #e9d9ae;
+}
+.cream {
+  height: 94%;
+  background-color: #d9ceb4;
+  color: #3a2c1c;
 }
 .frame {
+  position: absolute;
+  inset: 5% 6% 5% 14%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  height: 100%;
-  padding: 10cqw 4cqw 8cqw;
+  padding: 8cqw 3cqw 6cqw;
   overflow: hidden;
-  border: 1px solid currentColor;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
   text-align: center;
 }
 .frame b {
@@ -57,22 +114,22 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
-  font-weight: 400;
-  font-size: 12cqw;
+  font-weight: 600;
+  font-size: 11cqw;
   line-height: 1.35;
   word-break: keep-all;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .frame b.long {
-  font-size: 9.5cqw;
+  font-size: 8.5cqw;
 }
 .frame svg {
   flex: 0 1 auto;
-  width: 60%;
+  width: 56%;
   min-height: 0;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.2;
+  stroke-width: 1.4;
 }
 .frame small {
   flex-shrink: 0;
@@ -81,7 +138,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-size: max(9px, 7cqw);
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
 }
 
 .title,
@@ -104,6 +161,10 @@
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px 12px;
+  }
+  .stand::after {
+    right: -6px;
+    left: -6px;
   }
   .title {
     font-size: 12px;

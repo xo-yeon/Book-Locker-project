@@ -7,8 +7,8 @@ import { getPosition, savePositionDoc } from "@/lib/works/store";
 
 const service = createPositionService(savePositionDoc, getWork);
 
-export async function savePosition(slug: string, chapter: number, block: number) {
-  return service(await getSessionUser(), slug, chapter, block);
+export async function savePosition(slug: string, chapter: number, block: number, offset?: number) {
+  return service(await getSessionUser(), slug, chapter, block, offset);
 }
 
 export async function loadPosition(slug: string) {

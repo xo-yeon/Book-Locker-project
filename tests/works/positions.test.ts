@@ -29,3 +29,8 @@ test("저장 실패는 failed", async () => {
   save.mockRejectedValue(new Error("db"));
   expect(await service(user, "dongbaek", 0, 0)).toEqual({ ok: false, error: "failed" });
 });
+
+test("문단 안 위치도 저장한다", async () => {
+  await service(user, "dongbaek", 0, 3, 0.5);
+  expect(save).toHaveBeenCalledWith("me", "dongbaek", { chapter: 0, block: 3, offset: 0.5, updatedAt: expect.any(Number) });
+});

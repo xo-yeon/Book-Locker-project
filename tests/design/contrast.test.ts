@@ -22,9 +22,8 @@ const ratio = (a: string, b: string) => {
 };
 
 const day = colors(":root");
-const night = { ...day, ...colors("html[data-night]") };
-
-test.each([["낮", day], ["밤", night]] as const)("%s: 글자색은 바탕과 4.5:1 이상", (_, c) => {
+test("글자색은 바탕과 4.5:1 이상", () => {
+  const c = day;
   for (const fg of ["ink", "muted", "accent"])
     for (const bg of ["paper", "page"]) expect(ratio(c[fg], c[bg]), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
 });

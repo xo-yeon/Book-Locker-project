@@ -3,6 +3,7 @@ import type { Work } from "./schema";
 export interface Position {
   chapter: number;
   block: number;
+  offset?: number; // 긴 문단 안에서 어디쯤인지. 0이면 남기지 않는다.
   updatedAt: number;
 }
 
@@ -14,7 +15,9 @@ export function clampPosition(
   pos: Partial<Position> | null,
 ): Position {
   const length = work.kind === "comic" ? work.pages.length : work.chapters.length;
+  const offset = work.kind !== "comic" && Number.isFinite(pos?.offset) ? Math.min(0.9999, pos!.offset!) : 0;
   return {
+    ...(offset > 0 && { offset }),
     chapter: within(pos?.chapter, Math.max(0, length - 1)),
     block: work.kind === "comic" ? 0 : within(pos?.block, 100_000),
     updatedAt: within(pos?.updatedAt, Number.MAX_SAFE_INTEGER),

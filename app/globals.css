@@ -12,18 +12,6 @@
   --font-latin: var(--font-garamond), serif;
   color-scheme: light;
 }
-/* 밤 종이: 글 읽기 화면에서 어둡게를 고르면 화면 전체가 바뀐다. */
-html[data-night] {
-  --paper: #14120f;
-  --page: #1e1b16;
-  --ink: #e9e4da;
-  --muted: #a49c8d;
-  --accent: #e5734f;
-  --rule: #8a8375;
-  --soft: #46423a;
-  color-scheme: dark;
-}
-
 * {
   box-sizing: border-box;
 }

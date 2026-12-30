@@ -12,12 +12,12 @@ interface Options {
     write(key: string, value: Position): void;
     remove(key: string): void;
   };
-  save(chapter: number, block: number): Promise<unknown>;
+  save(chapter: number, block: number, offset?: number): Promise<unknown>;
   load(): Promise<Position | null>;
   now?: () => number;
 }
 
-const same = (a: Position, b: Position) => a.chapter === b.chapter && a.block === b.block;
+const same = (a: Position, b: Position) => a.chapter === b.chapter && a.block === b.block && (a.offset ?? 0) === (b.offset ?? 0);
 
 export function createPositionKeeper({ work, uid, server, detached, store, save, load, now = Date.now }: Options) {
   const guestKey = `pos:guest:${work.slug}`;
@@ -33,10 +33,10 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
 
   function schedule() {
     cancel();
-    const { chapter, block } = current;
+    const { chapter, block, offset } = current;
     const run = () => {
       pending = null;
-      save(chapter, block).catch(() => {});
+      (offset ? save(chapter, block, offset) : save(chapter, block)).catch(() => {});
     };
     pending = { timer: setTimeout(run, 1000), run };
   }
@@ -60,9 +60,9 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
     },
 
     // 위치가 바뀌었으면 새 위치를, 아니면 null을 돌려준다.
-    move(chapter: number, block: number): Position | null {
-      if (checking || same(current, { chapter, block, updatedAt: 0 })) return null;
-      current = clampPosition(work, { chapter, block, updatedAt: now() });
+    move(chapter: number, block: number, offset?: number): Position | null {
+      if (checking || same(current, { chapter, block, offset, updatedAt: 0 })) return null;
+      current = clampPosition(work, { chapter, block, offset, updatedAt: now() });
       if (detached) return current;
       store.write(key, current);
       if (uid) schedule();

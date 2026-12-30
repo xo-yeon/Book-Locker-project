@@ -1,11 +1,28 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { coverStyle } from "@/lib/covers";
+import { coverStyle, tones } from "@/lib/covers";
 import { catalog } from "@/lib/works/catalog";
 import { motifs } from "@/lib/works/motifs";
 
-test("같은 제목은 같은 바탕, 바탕은 셋 중 하나", () => {
+test("같은 제목은 같은 천, 서가에는 여러 색이 섞인다", () => {
   expect(coverStyle("날개").tone).toBe(coverStyle("날개").tone);
-  expect(new Set(catalog.map((w) => coverStyle(w.title).tone))).toEqual(new Set(["paper", "ink", "seal"]));
+  expect(new Set(catalog.map((w) => coverStyle(w.title).tone)).size).toBeGreaterThanOrEqual(4);
+});
+
+const css = readFileSync("components/Book.module.css", "utf8");
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+test.each([...tones])("%s 천 위의 글자는 4.5:1 이상", (tone) => {
+  const body = css.match(new RegExp(`\\n\\.${tone} \\{([^}]*)\\}`))?.[1] ?? "";
+  const color = (name: string) => body.match(new RegExp(`(?:^|[;\\s])${name}:\\s*(#[0-9a-f]{6})`, "i"))![1];
+  const [hi, lo] = [luminance(color("background-color")), luminance(color("color"))].sort((a, b) => b - a);
+  expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
 });
 
 test("긴 낱말이나 긴 제목은 작게 쓴다", () => {
