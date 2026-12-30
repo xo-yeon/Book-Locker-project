@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>북라커 — 오래된 책 방향</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Nanum+Myeongjo:wght@400;700;800&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cfc9bd;font-family:"Nanum Myeongjo",serif}
+.pick{position:sticky;top:0;z-index:9;display:flex;gap:8px;justify-content:center;padding:12px;background:#1d1a16}
+.pick button{font:inherit;border:1px solid #6d604a;background:transparent;color:#d9ceb6;padding:8px 20px;cursor:pointer}
+.pick button.on{background:#d9ceb6;color:#1d1a16;font-weight:800}
+.stage{display:none;gap:26px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:24px 16px 50px}
+.stage.on{display:flex}
+.desk{width:1040px;max-width:100%;box-shadow:0 24px 60px rgba(30,20,5,.35)}
+.phone{width:316px;height:680px;border:8px solid #15120f;border-radius:34px;overflow:hidden;box-shadow:0 24px 60px rgba(30,20,5,.35)}
+
+/* 종이결: 노이즈 + 가장자리 바램 */
+.paper{background-color:#ebe0c5;color:#2a2118;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 30%,transparent 45%,rgba(120,85,35,.22))}
+
+header{padding:22px 48px 0;text-align:center}
+.mast{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:2px;opacity:.75}
+.title{font-family:"Song Myung",serif;font-size:46px;letter-spacing:14px;margin:8px 0 2px;text-indent:14px}
+.sub{font-family:"IM Fell English SC",serif;font-size:13px;letter-spacing:6px;opacity:.7}
+nav{display:flex;justify-content:center;gap:54px;margin-top:16px;padding:10px 0;font-size:15px;border-top:3px double currentColor;border-bottom:1px solid currentColor}
+nav b{border-bottom:2px solid #8e2f1f}
+.body{padding:0 48px 40px}
+.orn{display:flex;align-items:center;gap:14px;margin:34px 0 20px;font-family:"Song Myung",serif;font-size:21px;letter-spacing:5px}
+.orn:before,.orn:after{content:"";flex:1;height:5px;border-top:1px solid currentColor;border-bottom:1px solid currentColor;opacity:.45}
+.orn i{font-style:normal;font-size:12px;opacity:.6}
+
+/* 이어 읽기: 펼친 책 */
+.open{display:grid;grid-template-columns:1fr 1fr;margin-top:30px;background:#f1e8d1;border:1px solid #b7a582;box-shadow:0 1px 0 #f1e8d1,0 4px 0 #d8c9a5,0 5px 0 #b7a582,0 14px 30px rgba(70,45,10,.3)}
+.leaf{padding:34px 40px 28px;min-height:262px;position:relative}
+.leaf+.leaf{border-left:1px solid #b7a582;box-shadow:inset 22px 0 24px -20px rgba(80,55,20,.45)}
+.leaf:first-child{box-shadow:inset -22px 0 24px -20px rgba(80,55,20,.45);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.leaf small{font-size:11px;letter-spacing:4px;color:#8e2f1f}
+.leaf h2{font-family:"Song Myung",serif;font-size:42px;letter-spacing:8px;font-weight:400;margin:12px 0 6px}
+.leaf .text{font-size:15px;line-height:2.15;text-align:justify;word-break:keep-all}
+.leaf .text:first-of-type:first-letter{font-family:"Song Myung",serif;float:left;font-size:54px;line-height:1.1;padding:4px 10px 0 0;color:#8e2f1f}
+.folio{position:absolute;bottom:12px;right:26px;font-family:"IM Fell English",serif;font-size:13px;opacity:.6}
+.btn{display:inline-block;margin-top:18px;padding:10px 30px;background:#2a2118;color:#ebe0c5;border:3px double #ebe0c5;outline:1px solid #2a2118;font-size:13px;letter-spacing:4px}
+.ribbon{position:absolute;top:-6px;right:12px;width:16px;height:64px;background:linear-gradient(90deg,#7a2417,#a33b29,#7a2417);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%)}
+
+/* 책장 */
+.shelf{display:flex;gap:30px;align-items:flex-end;overflow:hidden;padding:4px 12px 0}
+.plank{height:16px;background:linear-gradient(#8a623b,#5a3b20 55%,#3c2614);box-shadow:0 10px 14px rgba(50,30,5,.35)}
+.bk{flex:none}
+.cv{width:126px;height:190px;position:relative;margin-right:6px;border-radius:1px 2px 2px 1px;color:#2a2118;
+ box-shadow:5px 0 0 -1px #e8dcbc,6px 0 0 -1px #a8966f,9px 6px 14px rgba(40,25,5,.4)}
+.cv:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 7%,rgba(0,0,0,.14) 10%,transparent 16%,transparent 80%,rgba(60,35,5,.2))}
+/* 1930년대 장정: 세로 제호 */
+.kr .label{position:absolute;top:14px;right:14px;background:#efe5cb;border:1px solid #2a2118;outline:2px solid #efe5cb;writing-mode:vertical-rl;padding:12px 8px;font-family:"Song Myung",serif;font-size:19px;letter-spacing:4px;min-height:118px;max-height:164px}
+.kr .label.long{font-size:15px;letter-spacing:2px}
+.kr .who{position:absolute;left:18px;bottom:14px;writing-mode:vertical-rl;font-size:11px;letter-spacing:3px;color:#f1e8d1}
+.kr .mark{position:absolute;right:12px;bottom:12px;width:26px;height:26px;border:1px solid #f1e8d1;border-radius:50%;color:#f1e8d1;font-family:"Song Myung";font-size:12px;display:flex;align-items:center;justify-content:center}
+.kr .moon{position:absolute;left:-20px;top:34px;width:84px;height:84px;border-radius:50%;background:rgba(241,232,209,.2)}
+/* 영문 고서: 금박 */
+.gilt{color:#d9b86c;text-align:center;font-family:"IM Fell English",serif}
+.gilt .frame{position:absolute;inset:8px 8px 8px 13px;border:1px solid #c5a256;outline:1px solid #c5a256;outline-offset:-5px;display:flex;flex-direction:column;justify-content:space-between;padding:20px 8px}
+.gilt b{font-weight:400;font-size:17px;line-height:1.25}
+.gilt span{font-family:"IM Fell English SC";font-size:11px;letter-spacing:1px}
+.gilt em{font-style:normal;font-size:15px}
+.cap{width:126px;margin:12px 0 10px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 모바일 본문 */
+.reader{height:100%;display:flex;flex-direction:column;padding:16px 26px}
+.running{display:flex;justify-content:space-between;font-size:11px;letter-spacing:3px;padding-bottom:8px;border-bottom:1px solid rgba(42,33,24,.4)}
+.reader h2{font-family:"Song Myung";font-weight:400;text-align:center;font-size:30px;letter-spacing:8px;margin:28px 0 4px}
+.reader .by{text-align:center;font-size:11px;letter-spacing:4px;opacity:.65}
+.fleuron{text-align:center;color:#8e2f1f;margin:14px 0}
+.reader p{font-size:14px;line-height:2.1;text-align:justify;text-indent:1em;overflow-wrap:anywhere}
+.pages{overflow:hidden;flex:1}
+.foot{display:flex;justify-content:space-between;align-items:center;font-family:"IM Fell English";font-size:13px;padding-top:10px;border-top:1px solid rgba(42,33,24,.4)}
+
+/* B안: 오래된 서재 (짙은 나무와 가죽) */
+.lib{background-color:#231811;color:#e3d3ac;
+ background-image:radial-gradient(ellipse at 50% 0,rgba(255,190,100,.2),transparent 55%),repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 2px,transparent 2px 7px,rgba(255,200,140,.035) 7px 9px,transparent 9px 23px)}
+.lib .title{color:#dcbd74;text-shadow:0 1px 0 #000}
+.lib nav{border-color:#a8884c}.lib nav b{border-color:#dcbd74}
+.lib .open{color:#2a2118;border-color:#5a3b20;box-shadow:0 0 0 8px #4a1d17,0 0 0 9px #c5a256,0 22px 40px rgba(0,0,0,.6);margin:40px 8px 0}
+.lib .orn{color:#d3b676}
+.lib .cv{box-shadow:5px 0 0 -1px #cdbd95,6px 0 0 -1px #7d6b48,10px 8px 18px rgba(0,0,0,.7)}
+.lib .plank{background:linear-gradient(#a0713f,#5d3a1c 45%,#2a180b);box-shadow:0 14px 18px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<div class="pick">
+  <button class="on" data-choice="a1" data-t="a1">A-1. 경성 서점 (1930년대)</button>
+  <button data-choice="a2" data-t="a2">A-2. 오래된 서재 (가죽과 나무)</button>
+</div>
+<div id="root"></div>
+<script>
+const lines=["오늘도 또 우리 수탉이 막 쫓기었다. 내가 점심을 먹고 나무를 하러 갈 양으로 나올 때이었다. 산으로 올라서려니까 등뒤에서 푸드득푸드득, 하고 닭의 횃소리가 야단이다.","점순네 수탉(은 대강이가 크고 똑 오소리같이 실팍하게 생긴 놈)이 덩저리 작은 우리 수탉을 함부로 해내는 것이다.","이걸 가만히 내려다보자니 내 대강이가 터져서 피가 흐르는 것같이 두 눈에서 불이 번쩍 난다."];
+const kr=[["동백꽃","김유정","#8c3524"],["날개","이상","#31463a"],["메밀꽃필무렵","이효석","#2c3855"],["운수좋은날","현진건","#7d5a24"],["봄봄","김유정","#66373f"],["감자","김동인","#4c5346"],["물레방아","나도향","#38505a"]];
+const en=[["Alice’s Adventures in Wonderland","Carroll","#5e1f1a"],["The Great Gatsby","Fitzgerald","#16302a"],["Frankenstein","Shelley","#1c2440"],["Dubliners","Joyce","#4a2c15"],["Pride and Prejudice","Austen","#431c33"],["The Time Machine","Wells","#233a40"],["A Christmas Carol","Dickens","#5a1d20"]];
+const krShelf=()=>`<div class="shelf">${kr.map(([t,a,c])=>`<div class="bk"><div class="cv kr" style="background:${c}"><i class="moon"></i><div class="label ${t.length>4?"long":""}">${t}</div><div class="who">${a} 著</div><div class="mark">冊</div></div><div class="cap">${t}</div></div>`).join("")}</div><div class="plank"></div>`;
+const enShelf=()=>`<div class="shelf">${en.map(([t,a,c])=>`<div class="bk"><div class="cv gilt" style="background:${c}"><div class="frame"><b>${t}</b><em>❦</em><span>${a}</span></div></div><div class="cap">${t}</div></div>`).join("")}</div><div class="plank"></div>`;
+const desk=(t)=>`<div class="desk ${t==="a1"?"paper":"lib"}">
+<header><div class="mast"><span>古典圖書</span><span>책벌레 님의 서가</span></div><div class="title">북라커</div><div class="sub">Book Locker</div>
+<nav><b>머리</b><span>읽을거리</span><span>나의 서재</span><span>찾아보기</span></nav></header>
+<div class="body">
+<div class="open ${t==="a2"?"paper":""}"><div class="leaf"><small>읽던 책</small><h2>동백꽃</h2><div style="font-size:13px;letter-spacing:4px">김유정 지음 · 1936</div><div class="fleuron">❧</div><span class="btn">이어 읽기</span></div>
+<div class="leaf"><i class="ribbon"></i><p class="text">${lines[0]}</p><p class="text" style="text-indent:1em">${lines[1].slice(0,44)}…</p><span class="folio">— 3 —</span></div></div>
+<div class="orn">韓國文學 <i>한국 문학</i></div>${krShelf()}
+<div class="orn">英米古典 <i>영문학</i></div>${enShelf()}
+</div></div>`;
+const phone=(t)=>`<div class="phone"><div class="reader paper"><div class="running"><span>←</span><span>동백꽃</span><span>가</span></div>
+<div class="pages"><h2>동백꽃</h2><div class="by">김유정 지음</div><div class="fleuron">❦</div>${lines.map(l=>`<p>${l}</p>`).join("")}</div>
+<div class="foot"><span>‹</span><span>— 1 —</span><span>›</span></div></div></div>`;
+document.getElementById("root").innerHTML=["a1","a2"].map((t,i)=>`<div class="stage ${i?"":"on"}" id="${t}">${desk(t)}${phone(t)}</div>`).join("");
+document.querySelectorAll(".pick button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".pick button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".stage").forEach(x=>x.classList.toggle("on",x.id===b.dataset.t));
+  scrollTo(0,0);
+}));
+</script>
+</body>
+</html>
