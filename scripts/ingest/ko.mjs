@@ -26,7 +26,7 @@ for (const [slug, title, author, authorDeathYear, firstPublished] of works) {
     slug, kind: "text", lang: "ko", title, author, authorDeathYear, firstPublished,
     sourceUrl: `https://ko.wikisource.org/wiki/${encodeURIComponent(body.parse.title.replaceAll(" ", "_"))}`,
     rights: `저작자 ${author}(${authorDeathYear}년 사망)의 보호기간 만료. 위키문헌 퍼블릭 도메인 표시 확인.`,
-    checkedAt: TODAY, chapters: [{ title }], pages: [],
+    checkedAt: TODAY, chapters: [{ title, blocks: blocks.length }], pages: [],
   });
   console.log(title, blocks.length, blocks.join("").length);
   await sleep(5000);

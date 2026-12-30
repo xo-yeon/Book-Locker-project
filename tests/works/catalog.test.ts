@@ -18,6 +18,7 @@ test.each(catalog.map((w) => [w.slug, w] as const))("%s: 근거와 파일이 모
     work.chapters.forEach((_, i) => {
       const chapter = JSON.parse(readFileSync(`public/works/${slug}/${i}.json`, "utf8"));
       expect(chapter.blocks.length).toBeGreaterThan(0);
+      expect(work.chapters[i].blocks).toBe(chapter.blocks.length);
     });
   }
 });

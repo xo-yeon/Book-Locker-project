@@ -9,7 +9,7 @@ export interface Work {
   sourceUrl: string;
   rights: string;
   checkedAt: string;
-  chapters: { title: string }[];
+  chapters: { title: string; blocks?: number }[];
   pages: { width: number; height: number }[];
 }
 

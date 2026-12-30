@@ -1,11 +1,12 @@
 import Link from "next/link";
 import BookRow from "@/components/BookRow";
+import Spread from "@/components/Spread";
 import WorkRow from "@/components/WorkRow";
-import { getWork } from "@/lib/works/catalog";
-import { listReadingSlugs } from "@/lib/works/store";
 import { getSessionUser } from "@/lib/auth/session";
 import { STATUS_LABELS, type ShelfItem } from "@/lib/library/schema";
 import { listShelf } from "@/lib/library/store";
+import { catalog, getWork } from "@/lib/works/catalog";
+import { getPosition, listReadingSlugs } from "@/lib/works/store";
 
 export default async function HomePage() {
   const user = await getSessionUser();
@@ -20,31 +21,40 @@ export default async function HomePage() {
     : [];
   const slugs = user ? await listReadingSlugs(user.uid).catch(() => []) : [];
   const reading = slugs.map(getWork).filter((work) => work !== undefined);
+  const current = reading[0];
+  const position = user && current ? await getPosition(user.uid, current.slug).catch(() => null) : null;
+  const featured = current ?? getWork("dongbaek") ?? catalog[0];
   const rows = (["reading", "want"] as const)
     .map((status) => ({ status, books: items.filter((item) => item.status === status) }))
     .filter((row) => row.books.length);
 
   return (
     <section className="page">
-      <h1>북 라커</h1>
+      <h1 className="sr-only">북 라커</h1>
       {failed && <p className="error">서재를 불러오지 못했습니다.</p>}
-      {reading.length > 0 && (
+      <Spread work={featured} position={position} />
+      {reading.length > 1 && (
         <section>
-          <h2>이어 읽기</h2>
-          <WorkRow works={reading} />
+          <h2 className="section-title">이어 읽기</h2>
+          <WorkRow works={reading.slice(1)} />
         </section>
       )}
       {rows.map((row) => (
         <section key={row.status}>
-          <h2>{STATUS_LABELS[row.status]}</h2>
+          <h2 className="section-title">{STATUS_LABELS[row.status]}</h2>
           <BookRow books={row.books} />
         </section>
       ))}
-      {!rows.length && !reading.length && (
-        <p>
-          <Link href="/search">책을 검색해 보세요.</Link> 또는 <Link href="/read">바로 읽어 보세요.</Link>
-        </p>
-      )}
+      <section>
+        <h2 className="section-title">
+          <span lang="ko-Hani">韓國文學</span>
+          <small>한국 문학</small>
+        </h2>
+        <WorkRow works={catalog.filter((work) => work.kind === "text" && work.lang === "ko")} />
+      </section>
+      <p style={{ textAlign: "center" }}>
+        <Link href="/read">읽을거리 모두 보기</Link> · <Link href="/search">책 찾아보기</Link>
+      </p>
     </section>
   );
 }

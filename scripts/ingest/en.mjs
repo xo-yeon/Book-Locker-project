@@ -35,7 +35,7 @@ for (const [slug, repo, title, author, authorDeathYear, firstPublished] of works
     slug, kind: "text", lang: "en", title, author, authorDeathYear, firstPublished,
     sourceUrl: `https://github.com/standardebooks/${repo}`,
     rights: `${firstPublished}년 발표, 저작자 ${authorDeathYear}년 사망. Standard Ebooks가 CC0로 배포.`,
-    checkedAt: TODAY, chapters: chapters.map((c) => ({ title: c.title })), pages: [],
+    checkedAt: TODAY, chapters: chapters.map((c) => ({ title: c.title, blocks: c.blocks.length })), pages: [],
   });
   console.log(title, chapters.length, length);
 }
