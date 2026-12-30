@@ -7,8 +7,9 @@ export const readerTop = () => Math.max(0, bar()?.getBoundingClientRect().bottom
 export function scrollToIndex(index: number) {
   const element = document.querySelector(`[data-index="${index}"]`);
   if (!element) return;
-  element.scrollIntoView();
-  window.scrollBy(0, -(bar()?.offsetHeight ?? 0));
+  // 한 번에 옮긴다. 두 번에 나누면 문서 끝에서 도구줄 높이만큼 더 올라간다.
+  const top = element.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo(0, top - (bar()?.offsetHeight ?? 0));
 }
 
 // 웹 글꼴이 늦게 적용되면 줄이 바뀌므로, 그사이 스크롤하지 않았다면 다시 맞춘다.

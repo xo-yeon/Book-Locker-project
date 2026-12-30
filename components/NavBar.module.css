@@ -92,8 +92,12 @@
   .icon {
     display: block;
   }
-  .account a {
-    padding: 10px 6px;
+  a.account,
+  .account button {
+    min-height: 40px;
+  }
+  a.account {
+    padding: 0 6px;
   }
   /* 하단 탭이 마지막 내용을 가리지 않게 자리를 비운다. */
   :global(body):has(.nav) {

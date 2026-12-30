@@ -92,3 +92,16 @@
   margin: 0 auto 12px;
   border: 1px solid var(--soft);
 }
+
+@media (max-width: 770px) {
+  .back,
+  .tools button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
