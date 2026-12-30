@@ -24,7 +24,8 @@ export function usePages(
     const text = flow.current;
     if (!ready || !box || !text) return;
     const measure = () => {
-      const width = box.clientWidth;
+      // 반올림한 폭을 쓰면 쪽을 넘길수록 어긋난다.
+      const width = box.getBoundingClientRect().width;
       if (!width) return;
       const per = window.innerWidth >= 900 && width >= 600 ? 2 : 1;
       const gap = margin * 2;

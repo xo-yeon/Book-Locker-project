@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import ReaderBar from "@/components/ReaderBar";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTurn } from "@/components/useTurn";
+import { comicPage } from "@/lib/works/pages";
 import type { Position } from "@/lib/works/position";
 import { backgrounds, chrome, isColor } from "@/lib/works/reader";
 import type { Work } from "@/lib/works/schema";
@@ -68,13 +69,21 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
     (step: -1 | 1) => {
       if (start === undefined) return;
       const next = start + step * per;
-      if (next >= 0 && next < total) move(next, 0);
+      if (next >= 0 && next < total) move(comicPage(next, per, total), 0);
     },
     [start, per, total, move],
   );
   const zoomed = settings.zoom > 100;
   const gestures = useTurn({ turn, rtl: settings.rtl, swipe: !zoomed, blocked: open });
   const close = useCallback(() => setOpen(false), []);
+
+  // 확대해서 볼 때는 새 쪽의 읽기 시작하는 모서리부터 보여 준다.
+  const stage = useRef<HTMLDivElement>(null);
+  const corner = useCallback(() => {
+    const box = stage.current;
+    if (box) box.scrollTo(settings.rtl ? box.scrollWidth : 0, 0);
+  }, [settings.rtl]);
+  useLayoutEffect(corner, [corner, start, settings.zoom]);
 
   const prev = (
     <button key="prev" disabled={!start} onClick={() => turn(-1)}>
@@ -95,9 +104,10 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
         </button>
       </ReaderBar>
       <div className={styles.main}>
-        <div className={`${styles.stage} ${zoomed ? styles.zoomed : ""}`} {...gestures}>
-          <div className={styles.pages} style={{ flexDirection: settings.rtl ? "row-reverse" : "row" }}>
-            {shown.map((i) => (
+        <div ref={stage} className={`${styles.stage} ${zoomed ? styles.zoomed : ""}`} {...gestures}>
+          {/* 순서만 뒤집는다. row-reverse는 확대했을 때 왼쪽으로 넘친 부분을 볼 수 없다. */}
+          <div className={styles.pages}>
+            {(settings.rtl ? [...shown].reverse() : shown).map((i) => (
               <Page key={i} work={work} index={i} zoom={settings.zoom} />
             ))}
             {start === undefined && <p>불러오는 중…</p>}

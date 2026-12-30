@@ -66,7 +66,6 @@ test("다른 기기에서 더 읽었으면 돌아왔을 때 그 위치로 옮기
   keeper.start();
   remote = at(10, 800);
   const checking = keeper.refresh();
-  keeper.move(3, 0); // 확인하는 동안의 스크롤
   expect(await checking).toEqual(at(10, 800));
   vi.runAllTimers();
   expect(save).not.toHaveBeenCalled();
@@ -78,4 +77,15 @@ test("서버가 더 새롭지 않으면 그대로 둔다", async () => {
   keeper.start();
   remote = at(2, 500);
   expect(await keeper.refresh()).toBeNull();
+});
+
+test("위치를 확인하는 동안 넘긴 쪽도 저장하고, 늦게 온 서버 위치는 버린다", async () => {
+  const keeper = make({ uid: "a", server: at(1, 100) });
+  keeper.start();
+  remote = at(5, 2000);
+  const checking = keeper.refresh();
+  expect(keeper.move(2, 0)).toEqual(at(2, 1000));
+  expect(await checking).toBeNull();
+  vi.runAllTimers();
+  expect(save).toHaveBeenLastCalledWith(2, 0);
 });

@@ -61,7 +61,7 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
 
     // 위치가 바뀌었으면 새 위치를, 아니면 null을 돌려준다.
     move(chapter: number, block: number, offset?: number): Position | null {
-      if (checking || same(current, { chapter, block, offset, updatedAt: 0 })) return null;
+      if (same(current, { chapter, block, offset, updatedAt: 0 })) return null;
       current = clampPosition(work, { chapter, block, offset, updatedAt: now() });
       if (detached) return current;
       store.write(key, current);
@@ -73,9 +73,11 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
     async refresh(): Promise<Position | null> {
       if (!uid || checking) return null;
       checking = true;
+      const before = current;
       try {
         const remote = await load();
-        if (!remote || remote.updatedAt <= current.updatedAt) return null;
+        // 그사이 사용자가 넘겼으면 사용자의 자리가 우선이다.
+        if (!remote || current !== before || remote.updatedAt <= current.updatedAt) return null;
         const next = clampPosition(work, remote);
         if (same(next, current)) return null;
         cancel();

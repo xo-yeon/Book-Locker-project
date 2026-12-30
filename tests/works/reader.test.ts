@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backgrounds, chrome, defaults, inks, toSettings } from "@/lib/works/reader";
+import { backgrounds, chrome, defaults, inks, recolor, toSettings } from "@/lib/works/reader";
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -38,5 +38,15 @@ describe("위아래 줄의 색", () => {
     expect(chrome("#ffffff", "#1a1a1a")).toBe("#1a1a1a");
     expect(ratio("#ffffff", chrome("#ffffff", "#fefefe"))).toBeGreaterThanOrEqual(4.5);
     expect(ratio("#1e1b16", chrome("#1e1b16", "#1e1b16"))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("색 하나만 바꿔도 다른 색은 보던 그대로", () => {
+  it("예전의 어둡게를 쓰던 사람이 글자색을 골라도 밤 바탕이 남는다", () => {
+    const old = { dark: true };
+    const next = toSettings({ ...old, ...recolor(toSettings(old), { fg: "#d8d2c6" }) });
+    expect(next).toMatchObject({ bg: "#1e1b16", fg: "#d8d2c6" });
+    const bg = toSettings({ ...old, ...recolor(toSettings(old), { bg: "#000000" }) });
+    expect(bg).toMatchObject({ bg: "#000000", fg: "#d8d2c6" });
   });
 });

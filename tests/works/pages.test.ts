@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atSpread, blockOnSpread, pageCount, spreadAt, spreadOf, turnFor } from "@/lib/works/pages";
+import { atSpread, blockOnSpread, comicPage, pageCount, spreadAt, spreadOf, turnFor } from "@/lib/works/pages";
 
 describe("쪽 계산", () => {
   it("흘린 폭에서 단 수를 센다", () => {
@@ -67,5 +67,22 @@ describe("읽는 자리와 펼침면", () => {
   });
   it("저장된 문단이 장보다 뒤면 마지막 문단", () => {
     expect(spreadAt([0, 1], 2, 1, { block: 99 })).toBe(1);
+  });
+});
+
+describe("제목이 첫 쪽을 다 채운 화면", () => {
+  it("제목 쪽도 첫 문단의 자리라서 되돌아갈 수 있다", () => {
+    expect(spreadAt([2, 3], 5, 1, { block: 0 })).toBe(0);
+    for (let spread = 0; spread < 3; spread++)
+      expect(spreadAt([2, 3], 5, 1, atSpread([2, 3], spread, 1, 5))).toBe(spread);
+  });
+});
+
+describe("만화에서 저장할 쪽", () => {
+  it("두 쪽 보기의 첫 쪽, 마지막 펼침면에서는 마지막 쪽", () => {
+    expect(comicPage(2, 2, 92)).toBe(2);
+    expect(comicPage(90, 2, 92)).toBe(91);
+    expect(comicPage(8, 2, 9)).toBe(8);
+    expect(comicPage(91, 1, 92)).toBe(91);
   });
 });

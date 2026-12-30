@@ -9,7 +9,7 @@ import { useTurn } from "@/components/useTurn";
 import { isOrnament } from "@/lib/works/opening";
 import { atSpread, spreadAt, spreadOf, type At } from "@/lib/works/pages";
 import type { Position } from "@/lib/works/position";
-import { chrome, defaults, toSettings, type ReaderSettings } from "@/lib/works/reader";
+import { chrome, defaults, recolor, toSettings, type ReaderSettings } from "@/lib/works/reader";
 import type { Work } from "@/lib/works/schema";
 import SettingsPanel, { Backgrounds, Choices, Inks, Range } from "./SettingsPanel";
 import styles from "./Viewer.module.css";
@@ -115,7 +115,11 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
     >
       <ReaderBar title={work.title}>
         {many && chapter !== undefined && (
-          <select value={chapter} onChange={(e) => go(Number(e.target.value))} aria-label="장 선택">
+          <select value={chapter} onChange={(e) => {
+              // 초점이 남으면 화살표가 쪽이 아니라 장을 바꾼다.
+              e.target.blur();
+              go(Number(e.target.value));
+            }} aria-label="장 선택">
             {work.chapters.map((c, i) => (
               <option key={i} value={i}>
                 {c.title}
@@ -204,8 +208,8 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
               ]}
               onChange={(justify) => set({ justify })}
             />
-            <Backgrounds value={settings.bg} onChange={(bg, fg) => set(fg ? { bg, fg, dark: false } : { bg, dark: false })} />
-            <Inks value={settings.fg} onChange={(fg) => set({ fg, dark: false })} />
+            <Backgrounds value={settings.bg} onChange={(bg, fg) => set(recolor(settings, fg ? { bg, fg } : { bg }))} />
+            <Inks value={settings.fg} onChange={(fg) => set(recolor(settings, { fg }))} />
           </SettingsPanel>
         )}
       </div>

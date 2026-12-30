@@ -20,7 +20,8 @@ export interface At {
 
 // 문단이 걸친 첫 펼침면과 마지막 펼침면
 function covered(starts: number[], block: number, per: number, count: number) {
-  const from = spreadOf(starts[block] ?? 0, per);
+  // 첫 문단은 그 앞의 제목 쪽까지 맡는다.
+  const from = block ? spreadOf(starts[block] ?? 0, per) : 0;
   const to = block + 1 < starts.length ? Math.max(from, spreadOf(starts[block + 1], per)) : spreadOf(count - 1, per);
   return { from, to };
 }
@@ -36,6 +37,9 @@ export function spreadAt(starts: number[], count: number, per: number, at: At) {
   const { from, to } = covered(starts, block, per, count);
   return Math.min(to, from + Math.round((at.offset ?? 0) * (to - from + 1)));
 }
+
+// 두 쪽씩 볼 때는 첫 쪽을 저장하되, 끝에서는 마지막 쪽을 저장해야 다 읽은 것이 된다.
+export const comicPage = (start: number, per: number, total: number) => (start + per >= total ? total - 1 : start);
 
 type Gesture = { key: string } | { x: number; width: number } | { dx: number };
 

@@ -71,6 +71,14 @@ export function toSettings(stored: unknown): ReaderSettings {
   return settings;
 }
 
+// 저장된 색이 없던(예전 설정) 상태에서도 보던 색이 유지되게 둘 다 남긴다.
+export const recolor = (current: ReaderSettings, change: { bg?: string; fg?: string }) => ({
+  bg: current.bg,
+  fg: current.fg,
+  ...change,
+  dark: false,
+});
+
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const v = parseInt(hex.slice(i, i + 2), 16) / 255;
