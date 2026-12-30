@@ -11,7 +11,7 @@ export function useTopIndex(enabled: boolean, onChange: (index: number) => void)
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         const top = [...document.querySelectorAll<HTMLElement>("[data-index]")].find(
-          (element) => element.getBoundingClientRect().bottom > 80,
+          (element) => element.getBoundingClientRect().bottom > 8,
         );
         if (top) onChange(Number(top.dataset.index));
       }, 200);
