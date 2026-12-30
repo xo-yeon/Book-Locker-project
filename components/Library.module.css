@@ -3,36 +3,33 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 12px 0;
+  margin: 14px 0;
 }
 .option,
 .selected {
-  padding: 8px 14px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background: #fff;
-  cursor: pointer;
+  padding: 8px 16px;
+}
+.option {
+  border: 3px double var(--rule);
 }
 .selected {
-  border-color: #fd5830;
-  background: #fd5830;
-  color: #fff;
+  border: 3px double var(--page);
+  outline: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--page);
 }
 .reviews {
   max-width: 70ch;
-  margin-top: 3rem;
+  margin-top: 1rem;
 }
 .reviews textarea {
   display: block;
   width: 100%;
   margin-top: 8px;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
 }
 .review {
-  padding: 12px 0;
-  border-bottom: 1px solid #eee;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
 }
 .review p {
   margin: 6px 0 0;

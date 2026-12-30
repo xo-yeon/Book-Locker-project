@@ -38,8 +38,9 @@ export default function SearchView() {
 
   return (
     <section className="page">
-      <h1>검색</h1>
+      <h1 className="page-title">찾아보기</h1>
       <form
+        style={{ display: "flex", justifyContent: "center", gap: 10 }}
         key={query}
         onSubmit={(event) => {
           event.preventDefault();
@@ -49,7 +50,7 @@ export default function SearchView() {
           else go(q, 1);
         }}
       >
-        <input name="q" defaultValue={query} maxLength={100} placeholder="책 제목을 입력하세요" aria-label="검색어" />{" "}
+        <input name="q" defaultValue={query} maxLength={100} placeholder="책 제목을 입력하세요" aria-label="검색어" style={{ flex: "0 1 420px", minWidth: 0 }} />
         <button className="primary">검색</button>
       </form>
 

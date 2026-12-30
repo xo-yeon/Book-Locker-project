@@ -52,7 +52,7 @@ export default function Reviews({ isbn13, reviews }: { isbn13: string; reviews: 
 
   return (
     <section className={styles.reviews}>
-      <h2>리뷰</h2>
+      <h2 className="section-title">리뷰</h2>
       {user ? (
         <form
           onSubmit={(event) => {

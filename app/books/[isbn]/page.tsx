@@ -51,7 +51,7 @@ export default async function BookPage({ params }: { params: Promise<{ isbn: str
   return (
     <article className="page">
       <header className={styles.head}>
-        <BookCover url={book.coverUrl} title={book.title} />
+        <BookCover url={book.coverUrl} title={book.title} author={book.authors} />
         <div>
           <h1>{book.title}</h1>
           <p>{book.authors}</p>
@@ -63,7 +63,7 @@ export default async function BookPage({ params }: { params: Promise<{ isbn: str
       </header>
       {book.description && (
         <section>
-          <h2>책 소개</h2>
+          <h2 className="section-title">책 소개</h2>
           <p className={styles.description}>{book.description}</p>
         </section>
       )}

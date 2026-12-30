@@ -11,7 +11,7 @@ export default function Shelf({ items }: { items: ShelfItem[] }) {
 
   return (
     <section className="page">
-      <h1>내 서재</h1>
+      <h1 className="page-title">나의 서재</h1>
       <div className={styles.actions}>
         {SHELF_STATUSES.map((status) => (
           <button
@@ -25,7 +25,7 @@ export default function Shelf({ items }: { items: ShelfItem[] }) {
           </button>
         ))}
       </div>
-      {shown.length ? <BookRow books={shown} /> : <p>북을 소장하고 있지 않습니다.</p>}
+      {shown.length ? <BookRow books={shown} /> : <p className="muted">아직 꽂아 둔 책이 없습니다.</p>}
     </section>
   );
 }

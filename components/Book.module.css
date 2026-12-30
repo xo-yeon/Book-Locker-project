@@ -1,40 +1,160 @@
+.shelf {
+  position: relative;
+}
+/* 선반 널빤지 */
+.shelf::after {
+  content: "";
+  display: block;
+  height: 15px;
+  background: linear-gradient(#8a623b, #5a3b20 55%, #3c2614);
+  box-shadow: 0 10px 14px rgba(50, 30, 5, 0.3);
+}
 .row {
   display: flex;
+  align-items: flex-end;
   gap: 30px;
   overflow-x: auto;
-  padding: 20px 4px;
+  padding: 12px 12px 8px;
 }
 .item {
-  flex: 0 0 170px;
+  flex: 0 0 auto;
+  width: calc(var(--w, 126px) + 8px);
   min-width: 0;
-  box-shadow: 0 1px 10px 0 rgba(0, 0, 0, 0.3);
-}
-.cover,
-.placeholder {
-  display: block;
-  width: 170px;
-  height: 255px;
-  background: #ccc;
-  object-fit: cover;
-}
-.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  overflow: hidden;
-  background: #1a1c28;
-  color: #fff;
   text-align: center;
 }
+
+.cover {
+  display: block;
+  position: relative;
+  flex: none;
+  width: var(--w, 126px);
+  height: calc(var(--w, 126px) * 1.5);
+  margin-right: 8px;
+  overflow: hidden;
+  border-radius: 1px 2px 2px 1px;
+  background-color: var(--page);
+  /* 책배(종이 옆면)와 그림자 */
+  box-shadow:
+    5px 0 0 -1px #e8dcbc,
+    6px 0 0 -1px #a8966f,
+    9px 6px 14px rgba(40, 25, 5, 0.4);
+  text-align: center;
+}
+/* 천의 결과 책등 */
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.12) 7%, rgba(0, 0, 0, 0.14) 10%, transparent 16%, transparent 80%, rgba(60, 35, 5, 0.18));
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cloth {
+  color: #f1e8d1;
+}
+/* 1930년대 장정의 둥근 무늬 */
+.cloth::before {
+  content: "";
+  position: absolute;
+  left: -16%;
+  top: 18%;
+  width: 66%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(241, 232, 209, 0.18);
+}
+.label {
+  position: absolute;
+  top: 7%;
+  right: 10%;
+  max-width: 62%;
+  min-height: 62%;
+  max-height: 86%;
+  overflow: hidden;
+  padding: 10px 7px;
+  border: 1px solid #2a2118;
+  outline: 2px solid #efe5cb;
+  background: #efe5cb;
+  color: #2a2118;
+  writing-mode: vertical-rl;
+  text-align: start;
+  font-family: var(--font-title);
+  font-size: calc(var(--w, 126px) * 0.15);
+  letter-spacing: 0.18em;
+}
+.long {
+  font-size: calc(var(--w, 126px) * 0.115);
+  letter-spacing: 0.08em;
+}
+.who {
+  position: absolute;
+  left: 15%;
+  bottom: 7%;
+  max-height: 52%;
+  overflow: hidden;
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+
+.gilt {
+  color: #d9b86c;
+  font-family: var(--font-latin);
+}
+.frame {
+  position: absolute;
+  inset: 8px 8px 8px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 16px 6px;
+  border: 1px solid #c5a256;
+  outline: 1px solid #c5a256;
+  outline-offset: -5px;
+}
+.frame b,
+.frame span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.frame b {
+  -webkit-line-clamp: 5;
+  font-weight: 400;
+  font-size: calc(var(--w, 126px) * 0.135);
+  line-height: 1.25;
+}
+.frame i {
+  font-style: normal;
+}
+.frame span {
+  -webkit-line-clamp: 2;
+  font-size: 11px;
+  font-variant: small-caps;
+}
+
 .title,
 .author {
-  margin: 5px;
+  margin: 8px 0 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  font-size: 13px;
 }
 .author {
-  font-size: 0.8em;
-  color: #888;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
 }
