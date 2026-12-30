@@ -103,6 +103,7 @@
   bottom: 7%;
   max-height: 52%;
   overflow: hidden;
+  white-space: nowrap;
   writing-mode: vertical-rl;
   font-size: 11px;
   letter-spacing: 0.2em;
@@ -120,7 +121,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 16px 6px;
+  padding: 14px 3px;
   border: 1px solid #c5a256;
   outline: 1px solid #c5a256;
   outline-offset: -5px;
@@ -130,13 +131,19 @@
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .frame b {
+  flex-shrink: 0;
+  max-width: 100%;
   -webkit-line-clamp: 5;
   font-weight: 400;
   font-size: calc(var(--w, 126px) * 0.135);
   line-height: 1.25;
+}
+.frame b.long {
+  font-size: calc(var(--w, 126px) * 0.108);
+  letter-spacing: 0;
 }
 .frame i {
   font-style: normal;

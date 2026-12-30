@@ -76,10 +76,24 @@
     z-index: 10;
     justify-content: space-around;
     gap: 0;
-    padding: 12px 4px calc(12px + env(safe-area-inset-bottom));
+    padding: 0 4px env(safe-area-inset-bottom);
     border-bottom: 0;
     background: var(--page);
     font-size: 14px;
+  }
+  /* 탭 전체를 누를 수 있게 한다. */
+  .nav a {
+    flex: 1;
+    padding: 12px 0 10px;
+    text-align: center;
+    background: linear-gradient(var(--accent), var(--accent)) center bottom 6px / 0 2px no-repeat;
+    border: 0;
+  }
+  .nav a[aria-current] {
+    background-size: 3em 2px;
+  }
+  .account a {
+    padding: 10px 6px;
   }
   /* 하단 탭이 마지막 내용을 가리지 않게 자리를 비운다. */
   :global(body):has(.nav) {

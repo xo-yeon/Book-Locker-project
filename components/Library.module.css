@@ -14,7 +14,7 @@
 }
 .selected {
   border: 3px double var(--page);
-  outline: 1px solid var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
   background: var(--ink);
   color: var(--page);
 }

@@ -13,3 +13,9 @@ test("같은 제목은 같은 색, 긴 제목은 long", () => {
   expect(coverStyle("동백꽃").long).toBe(false);
   expect(coverStyle("메밀꽃 필 무렵").long).toBe(true);
 });
+
+test("금박 표지는 긴 낱말이나 긴 제목을 작게 쓴다", () => {
+  expect(coverStyle("Frankenstein").long).toBe(true);
+  expect(coverStyle("The Strange Case of Dr. Jekyll and Mr. Hyde").long).toBe(true);
+  expect(coverStyle("Dubliners").long).toBe(false);
+});

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isOrnament, openingIndex } from "@/lib/works/opening";
 import { progressPercent } from "@/lib/works/progress";
 import type { Work } from "@/lib/works/schema";
 import styles from "./Spread.module.css";
@@ -10,7 +11,7 @@ import styles from "./Spread.module.css";
 export default function Spread({ work, position }: { work: Work; position: { chapter: number; block: number } | null }) {
   const chapter = position?.chapter ?? 0;
   const block = position?.block ?? 0;
-  const [loaded, setLoaded] = useState<{ key: string; lines: string[] }>({ key: "", lines: [] });
+  const [loaded, setLoaded] = useState<{ key: string; lines: string[]; opening: number }>({ key: "", lines: [], opening: -1 });
   const key = `${work.slug}:${chapter}:${block}`;
   const comic = work.kind === "comic";
 
@@ -22,7 +23,7 @@ export default function Spread({ work, position }: { work: Work; position: { cha
         if (!response.ok) return;
         const { blocks } = (await response.json()) as { blocks: string[] };
         const from = Math.min(block, Math.max(0, blocks.length - 1));
-        setLoaded({ key, lines: blocks.slice(from, from + 3) });
+        setLoaded({ key, lines: blocks.slice(from, from + 3), opening: openingIndex(blocks) - from });
       })
       // 글을 못 불러와도 버튼은 쓸 수 있다.
       .catch(() => {});
@@ -52,13 +53,18 @@ export default function Spread({ work, position }: { work: Work; position: { cha
           {position ? "이어 읽기" : "읽어 보기"}
         </Link>
       </div>
-      <div className={block ? styles.right : `${styles.right} ${styles.opening}`} lang={work.lang}>
+      <div className={styles.right} lang={work.lang}>
         <i aria-hidden="true" className={styles.ribbon} />
         {comic ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={`/works/${work.slug}/${chapter}.webp`} alt={`${work.title} ${chapter + 1}쪽`} />
         ) : (
-          loaded.key === key && loaded.lines.map((line, i) => <p key={i}>{line}</p>)
+          loaded.key === key &&
+          loaded.lines.map((line, i) => (
+            <p key={i} className={i === loaded.opening ? styles.opening : isOrnament(line) ? styles.ornament : undefined}>
+              {line}
+            </p>
+          ))
         )}
       </div>
     </section>

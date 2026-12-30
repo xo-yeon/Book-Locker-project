@@ -81,14 +81,19 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-/* 장의 처음일 때만 첫 글자를 장식한다. */
-.opening p:first-of-type {
+/* 장의 첫 문단만 첫 글자를 장식한다. */
+.right p.opening {
   text-indent: 0;
 }
-.opening p + p {
+.right p.opening + p {
   clear: left;
 }
-.opening p:first-of-type::first-letter {
+.right p.ornament {
+  text-indent: 0;
+  text-align: center;
+  color: var(--accent);
+}
+.right p.opening::first-letter {
   float: left;
   padding: 4px 10px 0 0;
   font-family: var(--font-title);

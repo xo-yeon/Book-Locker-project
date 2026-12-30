@@ -24,7 +24,7 @@ export default function Cover({
         </>
       ) : (
         <span className={styles.frame}>
-          <b>{title}</b>
+          <b className={long ? styles.long : undefined}>{title}</b>
           <i aria-hidden="true">❦</i>
           <span>{author}</span>
         </span>

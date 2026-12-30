@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <section className="page">
@@ -7,6 +9,9 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
       <button className="primary" onClick={retry}>
         다시 시도
       </button>
+      <p>
+        <Link href="/">첫머리</Link> · <Link href="/read">읽을거리</Link>
+      </p>
     </section>
   );
 }

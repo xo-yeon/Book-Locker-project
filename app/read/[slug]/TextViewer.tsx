@@ -6,6 +6,7 @@ import { scrollToIndex, settleOnIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTopIndex } from "@/components/useTopIndex";
+import { isOrnament, openingIndex } from "@/lib/works/opening";
 import type { Position } from "@/lib/works/position";
 import type { Work } from "@/lib/works/schema";
 import styles from "./Viewer.module.css";
@@ -50,13 +51,13 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
     else if (jumps) window.scrollTo(0, 0);
   }, [ready, position?.block, jumps]);
 
-  // 글자 크기나 줄 간격을 바꿔도 읽던 문단에 머문다.
   // 밤 종이는 화면 전체에 입히고, 화면을 떠나면 되돌린다.
   useEffect(() => {
     document.documentElement.toggleAttribute("data-night", settings.dark);
     return () => document.documentElement.removeAttribute("data-night");
   }, [settings.dark]);
 
+  // 글자 크기나 줄 간격을 바꿔도 읽던 문단에 머문다.
   const anchor = useRef(0);
   useLayoutEffect(() => {
     if (anchor.current) scrollToIndex(anchor.current);
@@ -70,6 +71,8 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
 
   const onTop = useCallback((block: number) => chapter !== undefined && move(chapter, block), [chapter, move]);
   useTopIndex(ready, onTop);
+
+  const opening = ready ? openingIndex(loaded.blocks!) : -1;
 
   if (chapter === undefined)
     return (
@@ -134,7 +137,7 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
           <>
             {work.chapters.length > 1 && <h2>{work.chapters[chapter].title}</h2>}
             {loaded.blocks!.map((block, i) => (
-              <p key={i} data-index={i}>
+              <p key={i} data-index={i} className={i === opening ? styles.opening : isOrnament(block) ? styles.ornament : undefined}>
                 {block}
               </p>
             ))}
