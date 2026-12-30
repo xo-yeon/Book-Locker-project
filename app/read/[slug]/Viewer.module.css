@@ -1,0 +1,49 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.bar button,
+.bar select {
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+}
+.bar button:disabled {
+  color: #bbb;
+  cursor: default;
+}
+.light {
+  background: #fff;
+  color: #222;
+}
+.dark {
+  background: #16171d;
+  color: #d8d8d8;
+}
+.text {
+  max-width: 40em;
+  margin: 0 auto;
+  padding: 16px;
+}
+.text p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.pages {
+  overflow-x: auto;
+  text-align: center;
+}
+.page {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto 12px;
+}

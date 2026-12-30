@@ -1,0 +1,41 @@
+import { expect, test } from "vitest";
+import { parseWikitext, parseXhtml } from "@/lib/works/parse";
+
+test("위키 문법을 걷어내고 문단으로 나눈다", () => {
+  const src = `{{머리말
+ | title = 제목
+ | author = [[글쓴이:김유정|김유정]]
+}}
+
+첫 ''문단''이다.<ref>각주</ref>
+같은 문단 <!-- 주석 -->이어짐.
+
+== 2 ==
+
+[[링크|보이는 글]]와 [[그냥]] &amp; 끝.<br/>다음 줄
+
+== 라이선스 ==
+{{PD-old-70}}
+
+[[분류:단편소설]]`;
+  expect(parseWikitext(src)).toEqual(["첫 문단이다.\n같은 문단 이어짐.", "2", "보이는 글와 그냥 & 끝.\n다음 줄"]);
+});
+
+test("XHTML에서 장 제목과 문단을 뽑는다", () => {
+  const src = `<html><head><title>x</title></head><body><section id="chapter-1">
+<h2 epub:type="ordinal">I</h2>
+<p>It&#8217;s <i>fine</i>,
+   really.<a href="endnotes.xhtml#n1" epub:type="noteref">1</a></p>
+<blockquote><p>Quote &amp; more</p></blockquote>
+</section></body></html>`;
+  expect(parseXhtml(src)).toEqual([{ title: "I", blocks: ["It’s fine, really.", "Quote & more"] }]);
+});
+
+test("한 파일의 여러 장(h2)을 나눈다", () => {
+  const src = `<body><section><h2>One</h2><p>a</p></section><section><h2>Two</h2><p>b</p></section></body>`;
+  expect(parseXhtml(src).map((c) => c.title)).toEqual(["One", "Two"]);
+});
+
+test("=가 세 개인 라이선스 제목부터도 잘라낸다", () => {
+  expect(parseWikitext("본문.\n\n=== 라이선스 ===\n{{PD-old-70}}")).toEqual(["본문."]);
+});

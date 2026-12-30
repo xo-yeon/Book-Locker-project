@@ -9,6 +9,7 @@ import styles from "./NavBar.module.css";
 const items = [
   { href: "/", label: "홈", icon: "/assets/shoppingIcon.svg" },
   { href: "/search", label: "검색하기", icon: "/assets/searchIcon.svg" },
+  { href: "/read", label: "읽기", icon: "/assets/doubleArrowIcon.svg" },
   { href: "/library", label: "내 서재", icon: "/assets/lockerIcon.svg" },
 ];
 

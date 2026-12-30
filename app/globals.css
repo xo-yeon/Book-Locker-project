@@ -21,6 +21,10 @@ select,
 textarea {
   font: inherit;
 }
+p a {
+  display: inline;
+  text-decoration: underline;
+}
 a {
   color: inherit;
   text-decoration: none;
