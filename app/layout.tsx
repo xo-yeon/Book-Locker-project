@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import AuthProvider from "@/components/AuthProvider";
 import NavBar from "@/components/NavBar";
+import { getSessionUser } from "@/lib/auth/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,14 +10,17 @@ export const metadata: Metadata = {
   icons: { icon: "/img/favicon.png" },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getSessionUser();
   return (
     <html lang="ko">
       <body>
-        <NavBar />
-        <div className="contents">
-          <main>{children}</main>
-        </div>
+        <AuthProvider user={user}>
+          <NavBar />
+          <div className="contents">
+            <main>{children}</main>
+          </div>
+        </AuthProvider>
       </body>
     </html>
   );

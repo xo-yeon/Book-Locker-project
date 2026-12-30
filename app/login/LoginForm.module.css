@@ -1,0 +1,21 @@
+.auth {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+.auth form {
+  display: grid;
+  gap: 12px;
+}
+.auth input {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+.toggle {
+  margin-top: 16px;
+  border: 0;
+  background: none;
+  color: #888;
+  cursor: pointer;
+}

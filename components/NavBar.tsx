@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import Account from "./Account";
 import styles from "./NavBar.module.css";
 
 const items = [
@@ -30,6 +31,7 @@ export default function NavBar() {
           </li>
         ))}
       </ul>
+      <Account />
     </nav>
   );
 }
