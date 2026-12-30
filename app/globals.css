@@ -1,24 +1,26 @@
 :root {
-  --paper: #ebe0c5;
-  --page: #f3ead3;
-  --ink: #2a2118;
-  --muted: #5c4e3a;
-  --accent: #8a2a1b;
-  --rule: #9a8560;
-  --font-title: var(--font-song), serif;
-  --font-body: var(--font-myeongjo), serif;
-  --font-latin: var(--font-fell), serif;
+  --paper: #f0ebe0;
+  --page: #f8f5ee;
+  --ink: #14120f;
+  --muted: #5d574d;
+  --accent: #b23a18;
+  --rule: #14120f;
+  --soft: #c2bbac;
+  /* 도장과 표지의 고정 색. 밤에도 바뀌지 않는다. */
+  --seal: #b23a18;
+  --font-body: var(--font-serif), serif;
+  --font-latin: var(--font-garamond), serif;
   color-scheme: light;
-  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* 밤 종이: 글 읽기 화면에서 어둡게를 고르면 화면 전체가 바뀐다. */
 html[data-night] {
-  --paper: #1c1712;
-  --page: #241e17;
-  --ink: #ddd0b3;
-  --muted: #ab9b7d;
-  --accent: #e08a6a;
-  --rule: #6b5b40;
+  --paper: #14120f;
+  --page: #1e1b16;
+  --ink: #e9e4da;
+  --muted: #a49c8d;
+  --accent: #e5734f;
+  --rule: #8a8375;
+  --soft: #46423a;
   color-scheme: dark;
 }
 
@@ -33,17 +35,13 @@ body {
   min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-body);
-  /* 종이결과 가장자리 바램 */
-  background:
-    var(--noise),
-    radial-gradient(ellipse at 50% 30%, transparent 55%, rgba(120, 85, 35, 0.16)) var(--paper);
+  font-weight: 300;
 }
 h1,
 h2,
 h3 {
-  font-family: var(--font-title);
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-weight: 200;
+  line-height: 1.25;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
@@ -58,7 +56,7 @@ input,
 select,
 textarea {
   max-width: 100%;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--rule);
   border-radius: 0;
   background: var(--page);
@@ -67,8 +65,8 @@ textarea {
   color: var(--muted);
 }
 button {
-  padding: 7px 14px;
-  border: 1px solid var(--ink);
+  padding: 8px 16px;
+  border: 1px solid var(--rule);
   border-radius: 0;
   background: transparent;
   cursor: pointer;
@@ -97,15 +95,19 @@ ul {
 .page {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 32px 64px;
+  padding: 24px 40px 72px;
+}
+.page > button {
+  margin-top: 24px;
 }
 .primary {
-  padding: 10px 26px;
-  border: 3px double var(--page);
-  box-shadow: 0 0 0 1px var(--ink);
+  display: inline-block;
+  padding: 12px 32px;
+  border: 1px solid var(--ink);
   background: var(--ink);
-  color: var(--page);
-  letter-spacing: 0.2em;
+  color: var(--paper);
+  font-weight: 400;
+  letter-spacing: 0.1em;
   white-space: nowrap;
 }
 .muted {
@@ -114,38 +116,34 @@ ul {
 .error {
   color: var(--accent);
 }
+.caption {
+  font-family: var(--font-latin), var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .section-title {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 40px 0 12px;
-  font-size: 1.3rem;
-  letter-spacing: 0.24em;
-  text-align: center;
-}
-.section-title::before,
-.section-title::after {
-  content: "";
-  flex: 1;
-  min-width: 12px;
-  height: 5px;
-  border-block: 1px solid var(--rule);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin: 44px 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 2.2rem;
 }
 .section-title small {
-  font-family: var(--font-body);
-  font-size: 0.6em;
+  font-family: var(--font-latin), var(--font-body);
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .page-title {
-  text-align: center;
-  font-size: 2rem;
-  margin: 8px 0 20px;
-}
-
-@media (max-width: 770px) {
-  .page {
-    padding: 16px 16px 48px;
-  }
+  margin: 16px 0 24px;
+  font-size: 3rem;
 }
 /* 화면에는 숨기고 읽어 주는 도구에는 남긴다. */
 .sr-only {
@@ -155,6 +153,15 @@ ul {
   overflow: hidden;
   clip-path: inset(50%);
 }
-.page > button {
-  margin-top: 24px;
+
+@media (max-width: 770px) {
+  .page {
+    padding: 16px 18px 48px;
+  }
+  .page-title {
+    font-size: 2.2rem;
+  }
+  .section-title {
+    font-size: 1.7rem;
+  }
 }

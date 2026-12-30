@@ -1,34 +1,33 @@
 import { coverStyle } from "@/lib/covers";
+import { motifs } from "@/lib/works/motifs";
 import styles from "./Book.module.css";
 
-// 그림이 있으면 그림을, 없으면 제목으로 꾸민 표지를 같은 장정에 담는다.
+// 그림이 있으면 그림을, 없으면 제목과 선화로 만든 활판 표지를 보여 준다.
 export default function Cover({
   title,
   author,
   lang,
+  slug,
   image,
 }: {
   title: string;
   author?: string;
   lang?: string;
+  slug?: string;
   image?: React.ReactNode;
 }) {
-  const { kind, color, long } = coverStyle(title);
   if (image) return <div className={styles.cover}>{image}</div>;
+  const { tone, long } = coverStyle(title);
   return (
-    <div className={`${styles.cover} ${styles[kind]}`} style={{ backgroundColor: color }} lang={lang}>
-      {kind === "cloth" ? (
-        <>
-          <span className={long ? `${styles.label} ${styles.long}` : styles.label}>{title}</span>
-          {author && <span className={styles.who}>{author}</span>}
-        </>
-      ) : (
-        <span className={styles.frame}>
-          <b className={long ? styles.long : undefined}>{title}</b>
-          <i aria-hidden="true">❦</i>
-          <span>{author}</span>
-        </span>
-      )}
+    <div className={`${styles.cover} ${styles[tone]}`} lang={lang}>
+      <div className={styles.frame}>
+        <b className={long ? styles.long : undefined}>{title}</b>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          {/* 선화가 없는 책은 작은 마름모만 둔다. */}
+          <path d={(slug && motifs[slug]) || "M50 38L62 50L50 62L38 50ZM16 50H32M68 50H84"} />
+        </svg>
+        <small>{author}</small>
+      </div>
     </div>
   );
 }

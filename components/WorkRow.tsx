@@ -14,6 +14,7 @@ export default function WorkRow({ works }: { works: Work[] }) {
               title={work.title}
               author={work.author}
               lang={work.lang}
+              slug={work.slug}
               image={
                 work.kind === "comic" ? (
                   // eslint-disable-next-line @next/next/no-img-element

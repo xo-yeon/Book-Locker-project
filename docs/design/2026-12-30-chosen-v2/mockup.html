@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>북라커 — 활판 시안과 아이콘</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,400&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cbc8c2;font-family:"Noto Serif KR",serif;color:#14120f}
+.pick{position:sticky;top:0;z-index:9;display:flex;gap:8px;justify-content:center;padding:12px;background:#14120f}
+.pick button{font:inherit;font-size:14px;border:1px solid #6b665d;background:none;color:#e9e4da;padding:7px 20px;cursor:pointer}
+.pick button.on{background:#f0ebe0;color:#14120f}
+.view{display:none;padding:24px 16px 50px;justify-content:center;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.view.on{display:flex}
+.desk{width:1040px;max-width:100%;background:#f0ebe0;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.phone{width:316px;height:680px;border:8px solid #14120f;border-radius:34px;overflow:hidden;background:#f0ebe0;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.red{color:#b23a18}
+.cap{font-family:"Cormorant Garamond",serif;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#5d574d}
+header{display:flex;align-items:center;gap:36px;padding:20px 56px;border-bottom:1px solid #14120f;font-size:14px;font-weight:300}
+header .logo{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:19px;font-weight:600;letter-spacing:.18em}
+header .on{border-bottom:1px solid #b23a18;padding-bottom:3px}
+.hero{display:grid;grid-template-columns:5fr 6fr;border-bottom:1px solid #14120f}
+.hero>div{padding:48px 56px}
+.hero>div+div{border-left:1px solid #14120f}
+.hero h1{font-weight:200;font-size:76px;line-height:1.15;letter-spacing:-.02em;margin:14px 0 6px}
+.hero .by{font-weight:300;font-size:14px}
+.line{display:flex;align-items:center;gap:14px;margin:34px 0 26px;font-family:"Cormorant Garamond",serif;font-size:22px}
+.line i{flex:1;height:1px;background:#14120f;position:relative}
+.line i:after{content:"";position:absolute;left:0;top:-1px;width:37%;height:3px;background:#b23a18}
+.btn{display:inline-block;background:#14120f;color:#f0ebe0;padding:13px 34px;font-size:14px;letter-spacing:.1em}
+.quote{font-weight:300;font-size:19px;line-height:2.2;word-break:keep-all}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:44px 56px 18px}
+.sec h2{font-weight:200;font-size:38px}
+.row{display:grid;grid-template-columns:repeat(6,1fr);padding:0 56px 44px;gap:22px}
+.cv{aspect-ratio:2/3;border:1px solid #14120f;padding:6px}
+.cv>div{height:100%;border:1px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 6px;text-align:center}
+.cv b{font-weight:400;font-size:18px;line-height:1.35;word-break:keep-all}
+.cv small{font-size:10px;letter-spacing:.2em;font-weight:300}
+.cv svg{width:56%;fill:none;stroke:currentColor;stroke-width:1.1}
+.p{background:#f0ebe0}.k{background:#14120f;color:#f0ebe0}.s{background:#b23a18;color:#fff4ea}
+.title{font-size:13px;margin-top:10px}.title small{display:block;font-weight:300;color:#5d574d}
+.run{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid #14120f;font-size:12px}
+.read{flex:1;overflow:hidden;padding:30px 26px}
+.read h3{font-weight:200;font-size:44px;margin:4px 0 22px}
+.read p{font-size:14px;font-weight:300;line-height:2.15;text-indent:1em;text-align:justify}
+.tabs{display:flex;border-top:1px solid #14120f;font-size:11px}
+.tabs span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 12px}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.2}
+.tabs .on{color:#b23a18}
+.sheet{width:1040px;max-width:100%;background:#f0ebe0;padding:44px 56px}
+.sheet h2{font-weight:200;font-size:36px;margin-bottom:24px}
+.icons{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #14120f}
+.icons article{padding:28px 20px;text-align:center;cursor:pointer;border-bottom:1px solid #14120f}
+.icons article+article{border-left:1px solid #14120f}
+.icons article.selected{background:#fff8ee;box-shadow:inset 0 0 0 2px #b23a18}
+.big{width:150px;height:150px}
+.tab{display:flex;align-items:center;gap:7px;margin:18px auto 14px;width:170px;background:#fff;border-radius:9px 9px 0 0;padding:8px 10px;font:12px sans-serif}
+.sizes{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-bottom:14px}
+.icons h3{font-weight:400;font-size:17px;margin-bottom:6px}.icons p{font-size:13px;font-weight:300;line-height:1.7;word-break:keep-all}
+.now{max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.22)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- 아이콘 후보 -->
+  <symbol id="i1" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="7" fill="#b23a18"/><rect x="9" y="9" width="46" height="46" rx="3" fill="none" stroke="#fff4ea" stroke-width="2"/><text x="32" y="45" text-anchor="middle" font-family="'Noto Serif KR',serif" font-weight="600" font-size="36" fill="#fff4ea">冊</text></symbol>
+  <symbol id="i2" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="7" fill="#14120f"/><path d="M32 18C26 14 18 14 13 17V46C18 43 26 43 32 47C38 43 46 43 51 46V17C46 14 38 14 32 18ZM32 18V47" fill="none" stroke="#f0ebe0" stroke-width="2.6" stroke-linejoin="round"/><path d="M38 15V34L42 30.5L46 34V15.6C43.5 14.6 40.5 14.6 38 15Z" fill="#d44a22"/></symbol>
+  <symbol id="i3" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="7" fill="#f0ebe0" stroke="#14120f" stroke-width="2"/><g fill="none" stroke="#14120f" stroke-width="2.6"><rect x="15" y="14" width="10" height="36"/><rect x="27" y="20" width="9" height="30"/><path d="M39 21L47 19L54 48L46 50Z"/></g><rect x="15" y="21" width="10" height="6" fill="#b23a18"/></symbol>
+  <!-- 탭 아이콘 -->
+  <symbol id="t-home" viewBox="0 0 24 24"><path d="M12 6C9.5 4.5 6 4.5 3 5.5V19C6 18 9.500 18 12 19.500C14.5 18 18 18 21 19V5.500C18 4.500 14.500 4.500 12 6ZM12 6V19.500"/></symbol>
+  <symbol id="t-read" viewBox="0 0 24 24"><path d="M6 3H18V21H6ZM9 8H15M9 12H15M9 16H13"/></symbol>
+  <symbol id="t-shelf" viewBox="0 0 24 24"><path d="M2 20.500H22M4 4H8V20H4ZM10 7H13.500V20H10ZM15 8L18.500 7.200L21.500 19.500L18 20.300Z"/></symbol>
+  <symbol id="t-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></symbol>
+</svg>
+<div class="pick">
+  <button class="on" data-t="new">새 시안</button>
+  <button data-t="icon">아이콘 고르기</button>
+  <button data-t="now">지금 화면</button>
+</div>
+<div class="view on" id="new"></div>
+<div class="view" id="icon">
+  <div class="sheet"><h2>아이콘 후보</h2><div class="icons" id="icons"></div></div>
+</div>
+<div class="view" id="now"><img class="now" src="/files/now-home.png" width="1040" alt="지금 첫 화면"><img class="now" src="/files/now-read.png" width="316" alt="지금 모바일 읽기 화면"></div>
+<script>
+const art={
+ flower:'<path d="M50 92V40M50 62C40 60 32 52 30 44M50 54C60 52 68 46 71 36"/><g><circle cx="50" cy="32" r="4"/><circle cx="50" cy="22" r="6"/><circle cx="60" cy="30" r="6"/><circle cx="40" cy="30" r="6"/><circle cx="56" cy="42" r="6"/><circle cx="44" cy="42" r="6"/><circle cx="29" cy="40" r="5"/><circle cx="24" cy="48" r="4"/><circle cx="72" cy="32" r="5"/><circle cx="78" cy="40" r="4"/></g>',
+ wing:'<path d="M18 76C24 44 48 22 84 18C76 30 70 34 62 36C68 40 66 44 54 48C62 52 58 58 44 58C52 62 44 70 30 66L18 76ZM18 76L62 36"/>',
+ moon:'<circle cx="62" cy="30" r="17"/><path d="M8 78Q30 60 52 78T96 78M8 88Q30 72 52 88T96 88"/><circle cx="22" cy="66" r="3"/><circle cx="34" cy="70" r="3"/><circle cx="72" cy="68" r="3"/>',
+ rain:'<path d="M28 46C16 46 16 30 30 30C32 16 58 14 62 28C76 24 86 44 70 46ZM30 56L24 72M46 56L40 72M62 56L56 72M38 76L32 90M54 76L48 90"/>',
+ spring:'<path d="M50 90C50 60 50 50 50 34M50 62C36 62 26 52 24 40C40 40 50 48 50 62M50 50C64 50 74 40 76 28C60 28 50 36 50 50"/><path d="M14 90H86"/>',
+ potato:'<path d="M26 50C28 32 52 24 68 34C86 44 80 72 58 78C36 84 22 68 26 50Z"/><circle cx="44" cy="46" r="2"/><circle cx="62" cy="54" r="2"/><circle cx="48" cy="66" r="2"/><path d="M58 30C58 20 66 14 76 14C76 24 68 30 58 30"/>'};
+const books=[["동백꽃","김유정","p","flower"],["날개","이상","k","wing"],["메밀꽃 필 무렵","이효석","p","moon"],["운수 좋은 날","현진건","s","rain"],["봄봄","김유정","p","spring"],["감자","김동인","k","potato"]];
+const cover=([t,a,c,m])=>`<div><div class="cv ${c}"><div><b>${t}</b><svg viewBox="0 0 100 100">${art[m]}</svg><small>${a}</small></div></div><div class="title">${t}<small>${a}</small></div></div>`;
+const tab=(id,l,on)=>`<span class="${on?"on":""}"><svg><use href="#t-${id}"/></svg>${l}</span>`;
+let mark="i1";
+function render(){
+document.getElementById("new").innerHTML=`<div class="desk">
+<header><div class="logo"><svg width="30" height="30"><use href="#${mark}"/></svg>북라커</div><span class="on">첫머리</span><span>읽을거리</span><span>나의 서재</span><span>찾아보기</span></header>
+<div class="hero"><div><div class="cap">읽던 책</div><h1>동백꽃</h1><div class="by">김유정 · 1936</div><div class="line"><i></i><span>37%</span></div><span class="btn">이어 읽기</span></div>
+<div><div class="cap">다음 문장</div><p class="quote" style="margin-top:20px"><span class="red">“</span>그러나 점순이는 조금도 놀라는 기색이 없고 그대로 의젓이 앉아서 제 닭 가지고 하듯이 또 죽어라, 죽어라, 하고 패는 것이다.<span class="red">”</span></p></div></div>
+<div class="sec"><h2>한국 문학</h2><div class="cap">Korean Letters · 10</div></div><div class="row">${books.map(cover).join("")}</div></div>
+<div class="phone"><div class="run"><span>←</span><span>동백꽃</span><span>가</span></div><div class="read"><div class="cap">김유정 · 1936</div><h3>동백꽃</h3>
+<p>오늘도 또 우리 수탉이 막 쫓기었다. 내가 점심을 먹고 나무를 하러 갈 양으로 나올 때이었다. 산으로 올라서려니까 등뒤에서 푸드득푸드득, 하고 닭의 횃소리가 야단이다.</p><p>점순네 수탉(은 대강이가 크고 똑 오소리같이 실팍하게 생긴 놈)이 덩저리 작은 우리 수탉을 함부로 해내는 것이다.</p></div>
+<div class="tabs">${tab("home","첫머리")}${tab("read","읽을거리",1)}${tab("shelf","나의 서재")}${tab("find","찾아보기")}</div></div>`;
+document.getElementById("icons").innerHTML=[["i1","1. 도장","책 책(冊) 자를 새긴 주홍 도장. 활판 분위기와 가장 잘 맞습니다."],["i2","2. 펼친 책과 갈피끈","읽는 곳이라는 뜻이 바로 보입니다. 가장 무난합니다."],["i3","3. 서가","꽂아 둔 책. '라커(보관함)'라는 이름에 가깝습니다."]].map(([id,n,d])=>`<article class="${mark===id?"selected":""}" data-choice="${id}"><svg class="big"><use href="#${id}"/></svg><div class="tab"><svg width="16" height="16"><use href="#${id}"/></svg>북 라커</div><div class="sizes">${[16,32,48].map(s=>`<svg width="${s}" height="${s}"><use href="#${id}"/></svg>`).join("")}</div><h3>${n}</h3><p>${d}</p></article>`).join("");
+document.querySelectorAll("#icons article").forEach(a=>a.addEventListener("click",()=>{mark=a.dataset.choice;render();}));
+}
+render();
+document.querySelectorAll(".pick button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".pick button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id===b.dataset.t));
+  scrollTo(0,0);
+}));
+</script>
+</body>
+</html>

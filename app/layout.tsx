@@ -8,7 +8,6 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "북 라커",
   description: "책을 찾고, 담고, 읽는 곳",
-  icons: { icon: "/img/favicon.png" },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

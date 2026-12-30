@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Account from "./Account";
+import { Icon, Seal, type IconName } from "./Icons";
 import styles from "./NavBar.module.css";
 
-const items = [
-  { href: "/", label: "첫머리" },
-  { href: "/read", label: "읽을거리" },
-  { href: "/library", label: "나의 서재" },
-  { href: "/search", label: "찾아보기" },
+const items: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "첫머리", icon: "home" },
+  { href: "/read", label: "읽을거리", icon: "read" },
+  { href: "/library", label: "나의 서재", icon: "shelf" },
+  { href: "/search", label: "찾아보기", icon: "find" },
 ];
 
 export default function NavBar() {
@@ -19,13 +20,9 @@ export default function NavBar() {
 
   return (
     <header className={styles.head}>
-      <div className={styles.mast}>
-        <span lang="ko-Hani">古典圖書</span>
-        <Account />
-      </div>
-      <Link href="/" className={styles.title}>
+      <Link href="/" className={styles.logo}>
+        <Seal />
         북라커
-        <small>Book Locker</small>
       </Link>
       <nav className={styles.nav} aria-label="주 메뉴">
         {items.map((item) => (
@@ -34,10 +31,12 @@ export default function NavBar() {
             href={item.href}
             aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}
           >
+            <Icon name={item.icon} className={styles.icon} />
             {item.label}
           </Link>
         ))}
       </nav>
+      <Account />
     </header>
   );
 }

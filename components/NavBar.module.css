@@ -1,102 +1,100 @@
 .head {
+  display: flex;
+  align-items: center;
+  gap: 36px;
   max-width: 1040px;
   margin: 0 auto;
-  padding: 18px 32px 0;
-  text-align: center;
+  padding: 18px 40px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15px;
 }
-.mast {
+.logo {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  margin-right: auto;
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: 0.18em;
-  color: var(--muted);
+  white-space: nowrap;
+}
+.nav {
+  display: flex;
+  gap: 32px;
+}
+.nav a {
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+.nav a[aria-current] {
+  border-color: var(--accent);
+}
+.icon {
+  display: none;
 }
 .account {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 .account span {
+  max-width: 10em;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .account button {
-  padding: 2px 10px;
-  border-color: var(--rule);
+  padding: 4px 10px;
+  border-color: var(--soft);
   white-space: nowrap;
 }
-.title {
-  display: inline-block;
-  margin-top: 6px;
-  font-family: var(--font-title);
-  font-size: 44px;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-}
-.title small {
-  display: block;
-  font-family: var(--font-latin);
-  font-size: 13px;
-  font-variant: small-caps;
-  letter-spacing: 0.45em;
-  color: var(--muted);
-}
-.nav {
-  display: flex;
-  justify-content: center;
-  gap: 54px;
-  margin-top: 14px;
-  padding: 9px 0;
-  border-top: 3px double var(--ink);
-  border-bottom: 1px solid var(--ink);
-}
-.nav a {
-  border-bottom: 2px solid transparent;
-}
-.nav a[aria-current] {
-  border-color: var(--accent);
+
+@media (max-width: 900px) {
+  .head {
+    gap: 18px;
+    padding: 14px 18px;
+  }
+  .nav {
+    gap: 18px;
+  }
 }
 
 @media (max-width: 770px) {
-  .head {
-    padding: 12px 16px 0;
-    border-bottom: 3px double var(--ink);
-  }
-  .title {
-    font-size: 30px;
-    margin-bottom: 8px;
-  }
   .nav {
     position: fixed;
     inset: auto 0 0;
     z-index: 10;
-    justify-content: space-around;
     gap: 0;
     padding: 0 4px env(safe-area-inset-bottom);
-    border-bottom: 0;
-    background: var(--page);
-    font-size: 14px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+    font-size: 11px;
   }
   /* 탭 전체를 누를 수 있게 한다. */
   .nav a {
+    display: flex;
     flex: 1;
-    padding: 12px 0 10px;
-    text-align: center;
-    background: linear-gradient(var(--accent), var(--accent)) center bottom 6px / 0 2px no-repeat;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 0 10px;
     border: 0;
   }
   .nav a[aria-current] {
-    background-size: 3em 2px;
+    color: var(--accent);
+  }
+  .icon {
+    display: block;
   }
   .account a {
     padding: 10px 6px;
   }
   /* 하단 탭이 마지막 내용을 가리지 않게 자리를 비운다. */
   :global(body):has(.nav) {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: calc(62px + env(safe-area-inset-bottom));
   }
 }

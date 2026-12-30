@@ -40,7 +40,7 @@ export default function SearchView() {
     <section className="page">
       <h1 className="page-title">찾아보기</h1>
       <form
-        style={{ display: "flex", justifyContent: "center", gap: 10 }}
+        style={{ display: "flex", gap: 10, marginBottom: 32 }}
         key={query}
         onSubmit={(event) => {
           event.preventDefault();

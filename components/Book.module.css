@@ -1,57 +1,24 @@
-.shelf {
-  position: relative;
-}
-/* 선반 널빤지 */
-.shelf::after {
-  content: "";
-  display: block;
-  height: 15px;
-  background: linear-gradient(#8a623b, #5a3b20 55%, #3c2614);
-  box-shadow: 0 10px 14px rgba(50, 30, 5, 0.3);
-}
-.row {
-  display: flex;
-  align-items: flex-start;
-  gap: 30px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--rule) transparent;
-  padding: 12px 12px 8px;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 28px 22px;
+  margin: 0 0 8px;
 }
 .item {
-  flex: 0 0 auto;
-  width: calc(var(--w, 126px) + 8px);
   min-width: 0;
-  text-align: center;
+}
+.item a {
+  display: block;
 }
 
 .cover {
-  display: block;
   position: relative;
-  flex: none;
-  width: var(--w, 126px);
-  height: calc(var(--w, 126px) * 1.5);
-  margin-right: 8px;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  padding: 6px;
   overflow: hidden;
-  border-radius: 1px 2px 2px 1px;
-  background-color: var(--page);
-  /* 책배(종이 옆면)와 그림자 */
-  box-shadow:
-    5px 0 0 -1px #e8dcbc,
-    6px 0 0 -1px #a8966f,
-    9px 6px 14px rgba(40, 25, 5, 0.4);
-  text-align: center;
-}
-/* 천의 결과 책등 */
-.cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.12) 7%, rgba(0, 0, 0, 0.14) 10%, transparent 16%, transparent 80%, rgba(60, 35, 5, 0.18));
+  border: 1px solid var(--rule);
+  container-type: inline-size;
 }
 .cover img {
   display: block;
@@ -59,111 +26,86 @@
   height: 100%;
   object-fit: cover;
 }
-
-.cloth {
-  color: #f1e8d1;
+.paper {
+  background: #f0ebe0;
+  color: #14120f;
 }
-/* 1930년대 장정의 둥근 무늬 */
-.cloth::before {
-  content: "";
-  position: absolute;
-  left: -16%;
-  top: 18%;
-  width: 66%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(241, 232, 209, 0.18);
+.ink {
+  background: #14120f;
+  color: #f0ebe0;
 }
-.label {
-  position: absolute;
-  top: 7%;
-  right: 10%;
-  max-width: 62%;
-  min-height: 62%;
-  max-height: 86%;
-  overflow: hidden;
-  padding: 10px 7px;
-  border: 1px solid #2a2118;
-  outline: 2px solid #efe5cb;
-  background: #efe5cb;
-  color: #2a2118;
-  writing-mode: vertical-rl;
-  text-align: start;
-  font-family: var(--font-title);
-  font-size: calc(var(--w, 126px) * 0.15);
-  letter-spacing: 0.18em;
-}
-.long {
-  font-size: calc(var(--w, 126px) * 0.115);
-  letter-spacing: 0.08em;
-}
-.who {
-  position: absolute;
-  left: 15%;
-  bottom: 7%;
-  max-height: 52%;
-  overflow: hidden;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-}
-
-.gilt {
-  color: #d9b86c;
-  font-family: var(--font-latin);
+.seal {
+  background: #b23a18;
+  color: #fff4ea;
 }
 .frame {
-  position: absolute;
-  inset: 8px 8px 8px 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 14px 3px;
-  border: 1px solid #c5a256;
-  outline: 1px solid #c5a256;
-  outline-offset: -5px;
-}
-.frame b,
-.frame span {
-  display: -webkit-box;
+  height: 100%;
+  padding: 10cqw 4cqw 8cqw;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  overflow-wrap: break-word;
+  border: 1px solid currentColor;
+  text-align: center;
 }
 .frame b {
+  display: -webkit-box;
   flex-shrink: 0;
   max-width: 100%;
-  -webkit-line-clamp: 5;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
   font-weight: 400;
-  font-size: calc(var(--w, 126px) * 0.135);
-  line-height: 1.25;
+  font-size: 12cqw;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 .frame b.long {
-  font-size: calc(var(--w, 126px) * 0.108);
-  letter-spacing: 0;
+  font-size: 9.5cqw;
 }
-.frame i {
-  font-style: normal;
+.frame svg {
+  flex: 0 1 auto;
+  width: 60%;
+  min-height: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
 }
-.frame span {
-  -webkit-line-clamp: 2;
-  font-size: 11px;
-  font-variant: small-caps;
+.frame small {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: max(9px, 7cqw);
+  letter-spacing: 0.14em;
 }
 
 .title,
 .author {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 400;
 }
 .author {
-  margin-top: 2px;
-  font-size: 11px;
+  margin-top: 0;
+  font-size: 12px;
+  font-weight: 300;
   color: var(--muted);
+}
+
+@media (max-width: 500px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .title {
+    font-size: 12px;
+  }
 }
