@@ -25,3 +25,8 @@ test("표지 주소는 https만", () => {
   expect(toHttps(undefined)).toBeNull();
   expect(toHttps("javascript:alert(1)")).toBeNull();
 });
+
+test("문단과 줄바꿈 태그는 줄바꿈으로 남긴다", () => {
+  expect(cleanText("<p>첫 문장.</p><p>둘째<br>셋째<br/>넷째</p>")).toBe("첫 문장.\n둘째\n셋째\n넷째");
+  expect(cleanText("&constructor; 그대로")).toBe("&constructor; 그대로");
+});

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { deleteReview, saveReview } from "@/app/actions/library";
 import { REVIEW_MAX, type ActionResult } from "@/lib/library/schema";
 import { useAuth } from "./AuthProvider";
@@ -26,6 +26,16 @@ export default function Reviews({ isbn13, reviews }: { isbn13: string; reviews: 
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const login = `/login?next=/books/${isbn13}`;
+  const draftKey = `review-draft:${isbn13}`;
+
+  // 세션이 만료되어 로그인하러 갔다 와도 쓰던 글이 남는다.
+  useEffect(() => {
+    const draft = sessionStorage.getItem(draftKey);
+    if (!user || draft === null) return;
+    sessionStorage.removeItem(draftKey);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setText(draft);
+  }, [user, draftKey]);
 
   function run(action: () => Promise<ActionResult>, onDone?: () => void) {
     setFailed(false);
@@ -33,6 +43,7 @@ export default function Reviews({ isbn13, reviews }: { isbn13: string; reviews: 
       const result = await action().catch((): ActionResult => ({ ok: false, error: "failed" }));
       if (result.ok) return onDone?.();
       if (result.error === "unauthorized") {
+        sessionStorage.setItem(draftKey, text);
         router.push(login);
         router.refresh();
       } else setFailed(true);

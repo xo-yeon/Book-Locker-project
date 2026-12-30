@@ -9,6 +9,7 @@ import {
 } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { loginErrorMessage } from "@/lib/auth/account";
 import { auth } from "@/lib/firebase/client";
 import styles from "./LoginForm.module.css";
 
@@ -35,7 +36,13 @@ export default function LoginForm({ next }: { next: string }) {
       const { user } = signup
         ? await createUserWithEmailAndPassword(auth(), email, password)
         : await signInWithEmailAndPassword(auth(), email, password);
-      if (signup) await updateProfile(user, { displayName: nickname });
+      // 닉네임 저장에 실패하면 계정을 지워 다시 가입할 수 있게 한다.
+      if (signup) {
+        await updateProfile(user, { displayName: nickname }).catch(async (cause) => {
+          await user.delete();
+          throw cause;
+        });
+      }
       const response = await fetch("/api/session", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -46,13 +53,7 @@ export default function LoginForm({ next }: { next: string }) {
       router.refresh();
     } catch (cause) {
       const code = (cause as { code?: string }).code;
-      setError(
-        code === "auth/email-already-in-use"
-          ? "이미 가입된 이메일입니다."
-          : code
-            ? "이메일 또는 비밀번호를 확인해 주세요."
-            : "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.",
-      );
+      setError(loginErrorMessage(code));
       setBusy(false);
     }
   }
