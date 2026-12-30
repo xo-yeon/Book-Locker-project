@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 // 개인 정보 없이 앱 이름만 알린다.
-export const UA = "booklocker-ingest/0.1 (https://github.com/xo-yeon/Book-Locker-project)";
+export const UA = "booklocker-ingest/0.1";
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const TODAY = new Date().toISOString().slice(0, 10);
 

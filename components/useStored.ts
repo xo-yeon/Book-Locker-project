@@ -17,6 +17,12 @@ export function writeStored(key: string, value: unknown) {
   } catch {}
 }
 
+export function removeStored(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
 export function useStored<T extends object>(key: string, initial: T) {
   const [value, setValue] = useState(initial);
   useEffect(() => {

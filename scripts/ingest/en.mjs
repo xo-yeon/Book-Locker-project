@@ -23,7 +23,8 @@ for (const [slug, repo, title, author, authorDeathYear, firstPublished] of works
   for (const href of spine) {
     if (/halftitle|titlepage|imprint|colophon|uncopyright|endnotes|toc|loi/.test(href)) continue;
     const xhtml = await (await get(`${base}/${href}`)).text();
-    if (!/epub:type="[^"]*bodymatter/.test(xhtml)) continue;
+    // 본문과 작가 서문
+    if (!/epub:type="[^"]*(bodymatter|preface)/.test(xhtml)) continue;
     for (const chapter of parseXhtml(xhtml)) chapters.push({ ...chapter, title: chapter.title || `${chapters.length + 1}` });
     await sleep(300);
   }

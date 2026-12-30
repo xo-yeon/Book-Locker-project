@@ -1,56 +1,65 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { savePosition } from "@/app/actions/positions";
-import { clampPosition, newerPosition, type Position } from "@/lib/works/position";
+import { loadPosition, savePosition } from "@/app/actions/positions";
+import { createPositionKeeper } from "@/lib/works/keeper";
+import type { Position } from "@/lib/works/position";
 import type { Work } from "@/lib/works/schema";
 import { useAuth } from "./AuthProvider";
-import { readStored, writeStored } from "./useStored";
+import { readStored, removeStored, writeStored } from "./useStored";
+
+const store = { read: (key: string) => readStored<Position>(key), write: writeStored, remove: removeStored };
 
 // 처음에는 null. 브라우저와 서버 중 더 최근 위치를 고른 뒤 값이 생긴다.
+// jumps는 다른 기기의 위치로 옮겨야 할 때마다 늘어난다.
 export function usePosition(work: Work, server: Position | null) {
   const { user } = useAuth();
   const uid = user?.uid;
-  const key = `pos:${uid ?? "guest"}:${work.slug}`;
   const [position, setPosition] = useState<Position | null>(null);
-  const current = useRef<Position | null>(null);
-  const pending = useRef<{ timer: number; run: () => void } | null>(null);
+  const [jumps, setJumps] = useState(0);
+  const keeper = useRef<ReturnType<typeof createPositionKeeper> | null>(null);
+  const last = useRef<Position | null>(null);
+  const signedIn = useRef(false);
 
   useEffect(() => {
-    const guest = readStored<Position>(`pos:guest:${work.slug}`);
-    const local = uid ? newerPosition(readStored<Position>(key), guest) : guest;
-    const start = clampPosition(work, newerPosition(local, server));
-    current.current = start;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPosition(start);
-  }, [work, server, uid, key]);
+    if (uid) signedIn.current = true;
+    const next = createPositionKeeper({
+      work,
+      uid,
+      server,
+      detached: !uid && signedIn.current ? (last.current ?? undefined) : undefined,
+      store,
+      save: (chapter, block) => savePosition(work.slug, chapter, block),
+      load: () => loadPosition(work.slug),
+    });
+    keeper.current = next;
+    last.current = next.start();
+    setPosition(last.current);
 
-  const flush = useCallback(() => {
-    if (!pending.current) return;
-    clearTimeout(pending.current.timer);
-    pending.current.run();
-    pending.current = null;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      next.refresh().then((remote) => {
+        if (!remote || keeper.current !== next) return;
+        last.current = remote;
+        setPosition(remote);
+        setJumps((n) => n + 1);
+      });
+    };
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+      next.flush();
+    };
+  }, [work, server, uid]);
+
+  const move = useCallback((chapter: number, block: number) => {
+    const next = keeper.current?.move(chapter, block);
+    if (!next) return;
+    last.current = next;
+    setPosition(next);
   }, []);
 
-  useEffect(() => flush, [flush]);
-
-  const move = useCallback(
-    (chapter: number, block: number) => {
-      if (current.current?.chapter === chapter && current.current.block === block) return;
-      const next = clampPosition(work, { chapter, block, updatedAt: Date.now() });
-      current.current = next;
-      setPosition(next);
-      writeStored(key, next);
-      if (!uid) return;
-      if (pending.current) clearTimeout(pending.current.timer);
-      const run = () => {
-        pending.current = null;
-        savePosition(work.slug, next.chapter, next.block).catch(() => {});
-      };
-      pending.current = { timer: window.setTimeout(run, 1000), run };
-    },
-    [work, key, uid],
-  );
-
-  return [position, move] as const;
+  return [position, move, jumps] as const;
 }
