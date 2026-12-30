@@ -8,10 +8,10 @@
 - 이메일 로그인
 - 내 서재: 읽고 싶음 / 읽는 중 / 다 읽음
 - 별점과 리뷰
+- 저작권 만료 작품 읽기: 한국 문학 10편, 영어 문학 10편, 만화 3편 (읽던 위치 저장, 홈에서 이어 읽기)
 
 ## 앞으로
 
-- 저작권이 만료된 도서·만화 뷰어
 - AI 기능 (추천, 스포일러 없는 요약, 번역)
 
 ## 실행
@@ -41,3 +41,14 @@ npm run lint
 
 Next.js(App Router) 서버가 도서 API와 Firestore를 모두 담당합니다. 브라우저는 Firebase를 로그인에만 쓰고,
 Firestore 규칙(`firestore.rules`)은 직접 접근을 모두 거부합니다.
+
+## 수록 작품
+
+본문은 `public/works/`, 작품 정보와 만료 근거는 `content/catalog.json`에 있습니다. 출처는 위키문헌(PD), Standard Ebooks(CC0), Wikimedia Commons(PD/CC0)입니다.
+다시 수집할 때:
+
+```bash
+node --experimental-strip-types scripts/ingest/ko.mjs
+node --experimental-strip-types scripts/ingest/en.mjs
+node scripts/ingest/comics.mjs
+```
