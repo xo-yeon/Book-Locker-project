@@ -1,41 +1,103 @@
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--noise) var(--paper);
+}
+.back {
+  padding: 2px 8px;
+  font-size: 20px;
+}
+.running {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 13px;
+}
+.tools button {
+  padding: 4px 10px;
+  border-color: var(--rule);
+}
+
+/* 속표지 */
+.cover {
+  text-align: center;
+  margin: 36px 0 12px;
+}
+.cover h1 {
+  margin: 0 0 4px;
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+}
+.cover p {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+.cover span {
+  display: block;
+  margin-top: 14px;
+  color: var(--accent);
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 10px;
+  padding: 12px 0;
 }
-.bar button,
 .bar select {
-  max-width: 100%;
-  padding: 6px 12px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  background: #fff;
-  color: #333;
-  cursor: pointer;
+  min-width: 0;
+  flex: 0 1 auto;
 }
-.bar button:disabled {
-  color: #bbb;
-  cursor: default;
-}
-.light {
-  background: #fff;
-  color: #222;
-}
-.dark {
-  background: #16171d;
-  color: #d8d8d8;
-}
+
 .text {
-  max-width: 40em;
+  max-width: 34em;
   margin: 0 auto;
-  padding: 16px;
+  padding: 8px 4px 24px;
+}
+.text h2 {
+  text-align: center;
+  font-size: 1.3em;
 }
 .text p {
+  margin: 0;
+  text-indent: 1em;
+  text-align: justify;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+/* 첫 글자 장식은 장의 첫 문단에만 */
+.text p[data-index="0"] {
+  text-indent: 0;
+}
+.text p[data-index="0"]::first-letter {
+  float: left;
+  padding: 0.08em 0.18em 0 0;
+  font-family: var(--font-title);
+  font-size: 3em;
+  line-height: 1.1;
+  color: var(--accent);
 }
 .pages {
   overflow-x: auto;
@@ -46,10 +108,5 @@
   max-width: none;
   height: auto;
   margin: 0 auto 12px;
-}
-.sticky {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: inherit;
+  box-shadow: 0 2px 14px rgba(40, 25, 5, 0.3);
 }

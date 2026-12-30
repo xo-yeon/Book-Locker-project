@@ -20,10 +20,8 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <article className="page">
-      <h1>{work.title}</h1>
-      <p className="muted">{work.author}</p>
       <Viewer key={work.slug} work={work} saved={saved} />
-      <footer className="muted">
+      <footer className="muted" style={{ textAlign: "center", fontSize: 12 }}>
         <p>
           {work.rights} (확인일 {work.checkedAt}) ·{" "}
           <a href={work.sourceUrl} target="_blank" rel="noreferrer">

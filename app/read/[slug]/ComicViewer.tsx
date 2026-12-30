@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import ReaderBar from "@/components/ReaderBar";
 import { readerTop, scrollToIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
@@ -102,7 +103,13 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
 
   useTopIndex(settings.scroll && page !== undefined, go);
 
-  if (page === undefined) return <p className="muted">불러오는 중…</p>;
+  if (page === undefined)
+    return (
+      <>
+        <ReaderBar title={work.title}>{null}</ReaderBar>
+        <p className="muted">불러오는 중…</p>
+      </>
+    );
 
   const prev = (
     <button key="prev" disabled={page === 0} onClick={() => go(page - 1)}>
@@ -125,8 +132,8 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
   );
 
   return (
-    <div className={styles.light}>
-      <div className={`${styles.bar} ${styles.sticky}`} data-reader-bar>
+    <div>
+      <ReaderBar title={work.title}>
         <button onClick={() => set({ scroll: !settings.scroll })}>{settings.scroll ? "한 장씩 보기" : "세로 스크롤"}</button>
         {!settings.scroll && (
           <button onClick={() => set({ rtl: !settings.rtl })}>{settings.rtl ? "오른쪽→왼쪽" : "왼쪽→오른쪽"}</button>
@@ -138,7 +145,12 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
         <button disabled={settings.zoom >= 250} onClick={() => zoom(25)}>
           확대
         </button>
-      </div>
+      </ReaderBar>
+      <header className={styles.cover}>
+        <h1>{work.title}</h1>
+        <p>{work.author} 지음</p>
+        <span aria-hidden="true">❦</span>
+      </header>
       {!settings.scroll && pager}
       <div className={styles.pages}>
         {settings.scroll ? (

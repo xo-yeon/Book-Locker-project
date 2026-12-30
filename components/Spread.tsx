@@ -52,7 +52,7 @@ export default function Spread({ work, position }: { work: Work; position: { cha
           {position ? "이어 읽기" : "읽어 보기"}
         </Link>
       </div>
-      <div className={styles.right} lang={work.lang}>
+      <div className={block ? styles.right : `${styles.right} ${styles.opening}`} lang={work.lang}>
         <i aria-hidden="true" className={styles.ribbon} />
         {comic ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -9,6 +9,7 @@
   --font-body: var(--font-myeongjo), serif;
   --font-latin: var(--font-fell), serif;
   color-scheme: light;
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 /* 밤 종이: 글 읽기 화면에서 어둡게를 고르면 화면 전체가 바뀐다. */
 html[data-night] {
@@ -34,7 +35,7 @@ body {
   font-family: var(--font-body);
   /* 종이결과 가장자리 바램 */
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--noise),
     radial-gradient(ellipse at 50% 30%, transparent 55%, rgba(120, 85, 35, 0.16)) var(--paper);
 }
 h1,
@@ -152,4 +153,7 @@ ul {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+.page > button {
+  margin-top: 24px;
 }

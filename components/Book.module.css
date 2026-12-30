@@ -11,9 +11,11 @@
 }
 .row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 30px;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
   padding: 12px 12px 8px;
 }
 .item {

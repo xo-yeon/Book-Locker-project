@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { scrollToIndex } from "@/components/readerScroll";
+import ReaderBar from "@/components/ReaderBar";
+import { scrollToIndex, settleOnIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTopIndex } from "@/components/useTopIndex";
@@ -45,11 +46,17 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
     }
     if (!ready || !restore.current) return;
     restore.current = false;
-    if (position?.block) scrollToIndex(position.block);
+    if (position?.block) settleOnIndex(position.block);
     else if (jumps) window.scrollTo(0, 0);
   }, [ready, position?.block, jumps]);
 
   // 글자 크기나 줄 간격을 바꿔도 읽던 문단에 머문다.
+  // 밤 종이는 화면 전체에 입히고, 화면을 떠나면 되돌린다.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-night", settings.dark);
+    return () => document.documentElement.removeAttribute("data-night");
+  }, [settings.dark]);
+
   const anchor = useRef(0);
   useLayoutEffect(() => {
     if (anchor.current) scrollToIndex(anchor.current);
@@ -64,7 +71,13 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
   const onTop = useCallback((block: number) => chapter !== undefined && move(chapter, block), [chapter, move]);
   useTopIndex(ready, onTop);
 
-  if (chapter === undefined) return <p className="muted">불러오는 중…</p>;
+  if (chapter === undefined)
+    return (
+      <>
+        <ReaderBar title={work.title}>{null}</ReaderBar>
+        <p className="muted">불러오는 중…</p>
+      </>
+    );
 
   function go(next: number) {
     restore.current = false;
@@ -93,17 +106,22 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
   );
 
   return (
-    <div className={settings.dark ? styles.dark : styles.light}>
-      <div className={`${styles.bar} ${styles.sticky}`} data-reader-bar>
-        <button disabled={settings.size <= 14} onClick={() => resize({ size: settings.size - 2 })}>
+    <div>
+      <ReaderBar title={work.title}>
+        <button aria-label="글자 작게" disabled={settings.size <= 14} onClick={() => resize({ size: settings.size - 2 })}>
           가-
         </button>
-        <button disabled={settings.size >= 30} onClick={() => resize({ size: settings.size + 2 })}>
+        <button aria-label="글자 크게" disabled={settings.size >= 30} onClick={() => resize({ size: settings.size + 2 })}>
           가+
         </button>
         <button onClick={() => resize({ height: settings.height >= 2.3 ? 1.5 : settings.height + 0.4 })}>줄 간격</button>
         <button onClick={() => set({ dark: !settings.dark })}>{settings.dark ? "밝게" : "어둡게"}</button>
-      </div>
+      </ReaderBar>
+      <header className={styles.cover}>
+        <h1>{work.title}</h1>
+        <p>{work.author} 지음</p>
+        <span aria-hidden="true">❦</span>
+      </header>
       {work.chapters.length > 1 && nav}
       <div className={styles.text} lang={work.lang} style={{ fontSize: settings.size, lineHeight: settings.height }}>
         {loaded.key !== key && <p>불러오는 중…</p>}

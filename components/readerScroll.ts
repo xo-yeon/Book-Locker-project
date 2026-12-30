@@ -10,3 +10,12 @@ export function scrollToIndex(index: number) {
   element.scrollIntoView();
   window.scrollBy(0, -(bar()?.offsetHeight ?? 0));
 }
+
+// 웹 글꼴이 늦게 적용되면 줄이 바뀌므로, 그사이 스크롤하지 않았다면 다시 맞춘다.
+export function settleOnIndex(index: number) {
+  scrollToIndex(index);
+  const y = window.scrollY;
+  document.fonts.ready.then(() => {
+    if (window.scrollY === y) scrollToIndex(index);
+  });
+}
