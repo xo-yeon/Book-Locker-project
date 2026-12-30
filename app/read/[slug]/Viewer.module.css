@@ -8,7 +8,7 @@
   gap: 8px 14px;
   padding: 8px 0;
   border-bottom: 1px solid var(--rule);
-  background: var(--noise) var(--paper);
+  background: var(--paper);
 }
 .back {
   padding: 2px 8px;
@@ -33,29 +33,18 @@
 }
 .tools button {
   padding: 4px 10px;
-  border-color: var(--rule);
+  border-color: var(--soft);
 }
 
 /* 속표지 */
 .cover {
-  text-align: center;
-  margin: 36px 0 12px;
+  max-width: 34em;
+  margin: 36px auto 24px;
+  padding: 0 4px;
 }
 .cover h1 {
-  margin: 0 0 4px;
-  font-size: 2rem;
-  letter-spacing: 0.2em;
-}
-.cover p {
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  color: var(--muted);
-}
-.cover span {
-  display: block;
-  margin-top: 14px;
-  color: var(--accent);
+  margin: 8px 0 0;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
 }
 
 .bar {
@@ -87,24 +76,9 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
-/* 첫 글자 장식은 장의 첫 문단에만 */
-.text p.opening {
-  text-indent: 0;
-}
-.text p.opening + p {
-  clear: left;
-}
 .text p.ornament {
   text-indent: 0;
   text-align: center;
-  color: var(--accent);
-}
-.text p.opening::first-letter {
-  float: left;
-  padding: 0.08em 0.18em 0 0;
-  font-family: var(--font-title);
-  font-size: 3em;
-  line-height: 1.1;
   color: var(--accent);
 }
 .pages {
@@ -116,5 +90,5 @@
   max-width: none;
   height: auto;
   margin: 0 auto 12px;
-  box-shadow: 0 2px 14px rgba(40, 25, 5, 0.3);
+  border: 1px solid var(--soft);
 }

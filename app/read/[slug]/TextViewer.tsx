@@ -6,7 +6,7 @@ import { scrollToIndex, settleOnIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTopIndex } from "@/components/useTopIndex";
-import { isOrnament, openingIndex } from "@/lib/works/opening";
+import { isOrnament } from "@/lib/works/opening";
 import type { Position } from "@/lib/works/position";
 import type { Work } from "@/lib/works/schema";
 import styles from "./Viewer.module.css";
@@ -72,8 +72,6 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
   const onTop = useCallback((block: number) => chapter !== undefined && move(chapter, block), [chapter, move]);
   useTopIndex(ready, onTop);
 
-  const opening = ready ? openingIndex(loaded.blocks!) : -1;
-
   if (chapter === undefined)
     return (
       <>
@@ -121,9 +119,10 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
         <button onClick={() => set({ dark: !settings.dark })}>{settings.dark ? "밝게" : "어둡게"}</button>
       </ReaderBar>
       <header className={styles.cover}>
+        <span className="caption">
+          {work.author} · {work.firstPublished}
+        </span>
         <h1>{work.title}</h1>
-        <p>{work.author} 지음</p>
-        <span aria-hidden="true">❦</span>
       </header>
       {work.chapters.length > 1 && nav}
       <div className={styles.text} lang={work.lang} style={{ fontSize: settings.size, lineHeight: settings.height }}>
@@ -137,7 +136,7 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
           <>
             {work.chapters.length > 1 && <h2>{work.chapters[chapter].title}</h2>}
             {loaded.blocks!.map((block, i) => (
-              <p key={i} data-index={i} className={i === opening ? styles.opening : isOrnament(block) ? styles.ornament : undefined}>
+              <p key={i} data-index={i} className={isOrnament(block) ? styles.ornament : undefined}>
                 {block}
               </p>
             ))}

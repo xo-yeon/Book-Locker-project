@@ -3,20 +3,17 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 14px 0;
+  margin: 14px 0 24px;
 }
 .option,
 .selected {
-  padding: 8px 16px;
-}
-.option {
-  border: 3px double var(--rule);
+  padding: 9px 18px;
 }
 .selected {
-  border: 3px double var(--page);
-  box-shadow: 0 0 0 1px var(--ink);
+  border-color: var(--ink);
   background: var(--ink);
-  color: var(--page);
+  color: var(--paper);
+  font-weight: 400;
 }
 .reviews {
   max-width: 70ch;
@@ -28,8 +25,8 @@
   margin-top: 8px;
 }
 .review {
-  padding: 14px 0;
-  border-bottom: 1px solid var(--rule);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--soft);
 }
 .review p {
   margin: 6px 0 0;

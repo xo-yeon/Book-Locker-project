@@ -147,9 +147,10 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
         </button>
       </ReaderBar>
       <header className={styles.cover}>
+        <span className="caption">
+          {work.author} · {work.firstPublished}
+        </span>
         <h1>{work.title}</h1>
-        <p>{work.author} 지음</p>
-        <span aria-hidden="true">❦</span>
       </header>
       {!settings.scroll && pager}
       <div className={styles.pages}>

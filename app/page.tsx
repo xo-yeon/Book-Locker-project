@@ -24,6 +24,7 @@ export default async function HomePage() {
   const current = reading[0];
   const position = user && current ? await getPosition(user.uid, current.slug).catch(() => null) : null;
   const featured = current ?? getWork("dongbaek") ?? catalog[0];
+  const korean = catalog.filter((work) => work.kind === "text" && work.lang === "ko");
   const rows = (["reading", "want"] as const)
     .map((status) => ({ status, books: items.filter((item) => item.status === status) }))
     .filter((row) => row.books.length);
@@ -47,12 +48,12 @@ export default async function HomePage() {
       ))}
       <section>
         <h2 className="section-title">
-          <span lang="ko-Hani">韓國文學</span>
-          <small>한국 문학</small>
+          한국 문학
+          <small>Korean Letters · {korean.length}</small>
         </h2>
-        <WorkRow works={catalog.filter((work) => work.kind === "text" && work.lang === "ko")} />
+        <WorkRow works={korean} />
       </section>
-      <p style={{ textAlign: "center" }}>
+      <p>
         <Link href="/read">읽을거리 모두 보기</Link> · <Link href="/search">책 찾아보기</Link>
       </p>
     </section>

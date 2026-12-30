@@ -4,7 +4,7 @@ export function Seal({ size = 30 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <rect x="2" y="2" width="60" height="60" rx="6" fill="var(--seal)" />
       <rect x="7" y="7" width="50" height="50" rx="3" fill="none" stroke="#fff4ea" strokeWidth="1.5" />
-      <path d="M20 18V42Q20 47 15 49M27 18V47M37 18V42Q37 47 32 49M45 18V47M20 18H27M37 18H45M13 31H52" fill="none" stroke="#fff4ea" strokeWidth="3.5" />
+      <path d="M18 18V39Q18 45 13 48M16.25 18H46V44Q46 49 41 47M27 18V46M37 18V46M11 31H53" fill="none" stroke="#fff4ea" strokeWidth="3.5" />
     </svg>
   );
 }

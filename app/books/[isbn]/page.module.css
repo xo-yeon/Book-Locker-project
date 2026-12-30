@@ -1,10 +1,13 @@
 .head {
-  --w: 180px;
   display: flex;
   flex-wrap: wrap;
-  gap: 40px;
-  padding: 24px 0;
-  border-block: 3px double var(--rule);
+  gap: 48px;
+  padding: 12px 0 36px;
+  border-bottom: 1px solid var(--rule);
+}
+.head > div:first-child {
+  width: 200px;
+  flex: none;
 }
 .head > div:last-child {
   flex: 1 1 260px;
@@ -12,18 +15,20 @@
 }
 .head h1 {
   margin-top: 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
 }
 .description {
   max-width: 70ch;
   line-height: 2;
-  text-align: justify;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 @media (max-width: 770px) {
   .head {
-    --w: 140px;
-    justify-content: center;
-    text-align: center;
+    gap: 24px;
+  }
+  .head > div:first-child {
+    width: 150px;
+    margin: 0 auto;
   }
 }
