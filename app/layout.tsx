@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AuthProvider from "@/components/AuthProvider";
 import NavBar from "@/components/NavBar";
 import { getSessionUser } from "@/lib/auth/session";
+import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,13 +14,11 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   return (
-    <html lang="ko">
+    <html lang="ko" className={fontVariables}>
       <body>
         <AuthProvider user={user}>
           <NavBar />
-          <div className="contents">
-            <main>{children}</main>
-          </div>
+          <main>{children}</main>
         </AuthProvider>
       </body>
     </html>

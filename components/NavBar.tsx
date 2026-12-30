@@ -1,38 +1,43 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Account from "./Account";
 import styles from "./NavBar.module.css";
 
 const items = [
-  { href: "/", label: "홈", icon: "/assets/shoppingIcon.svg" },
-  { href: "/search", label: "검색하기", icon: "/assets/searchIcon.svg" },
-  { href: "/read", label: "읽기", icon: "/assets/doubleArrowIcon.svg" },
-  { href: "/library", label: "내 서재", icon: "/assets/lockerIcon.svg" },
+  { href: "/", label: "첫머리" },
+  { href: "/read", label: "읽을거리" },
+  { href: "/library", label: "나의 서재" },
+  { href: "/search", label: "찾아보기" },
 ];
 
 export default function NavBar() {
-  const [collapsed, setCollapsed] = useState(false);
+  const path = usePathname();
+  // 작품을 읽는 화면은 자체 윗줄만 둔다.
+  if (path.startsWith("/read/")) return null;
 
   return (
-    <nav className={collapsed ? `${styles.nav} ${styles.collapsed}` : styles.nav}>
-      <Link href="/" className={styles.logo} aria-label="booklocker 홈" />
-      <button type="button" className={styles.toggle} aria-label="메뉴 접기" onClick={() => setCollapsed((v) => !v)}>
-        <Image src="/assets/doubleArrowIcon.svg" alt="" width={15} height={15} />
-      </button>
-      <ul>
+    <header className={styles.head}>
+      <div className={styles.mast}>
+        <span lang="ko-Hani">古典圖書</span>
+        <Account />
+      </div>
+      <Link href="/" className={styles.title}>
+        북라커
+        <small>Book Locker</small>
+      </Link>
+      <nav className={styles.nav} aria-label="주 메뉴">
         {items.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href} className={styles.item}>
-              <Image src={item.icon} alt="" width={28} height={28} />
-              <span>{item.label}</span>
-            </Link>
-          </li>
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={(item.href === "/" ? path === "/" : path.startsWith(item.href)) ? "page" : undefined}
+          >
+            {item.label}
+          </Link>
         ))}
-      </ul>
-      <Account />
-    </nav>
+      </nav>
+    </header>
   );
 }
