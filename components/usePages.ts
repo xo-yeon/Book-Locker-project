@@ -8,6 +8,7 @@ export interface Pages {
   per: number; // 한 번에 보이는 쪽 수
   count: number;
   starts: number[];
+  ends: number[];
   step: number; // 펼침면 하나를 넘길 때 옮기는 거리
 }
 
@@ -33,10 +34,13 @@ export function usePages(
       text.style.setProperty("column-count", String(per));
       text.style.setProperty("column-gap", `${gap}px`);
       const left = text.getBoundingClientRect().left;
-      const starts = [...text.querySelectorAll<HTMLElement>("[data-index]")].map((element) =>
-        Math.max(0, Math.floor(((element.getClientRects()[0]?.left ?? left) - left + 2) / (column + gap))),
-      );
-      setPages({ key, per, count: pageCount(text.scrollWidth, column, gap), starts, step: width + gap });
+      const columnAt = (rect: DOMRect | undefined) =>
+        Math.max(0, Math.floor(((rect?.left ?? left) - left + 2) / (column + gap)));
+      const rects = [...text.querySelectorAll<HTMLElement>("[data-index]")].map((element) => element.getClientRects());
+      const starts = rects.map((r) => columnAt(r[0]));
+      const ends = rects.map((r) => columnAt(r[r.length - 1]));
+      const count = pageCount(text.scrollWidth, column, gap);
+      setPages({ key, per, count, starts, ends, step: width + gap });
     };
     measure();
     const observer = new ResizeObserver(measure);

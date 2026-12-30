@@ -69,13 +69,17 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
     (step: -1 | 1) => {
       if (start === undefined) return;
       const next = start + step * per;
-      if (next >= 0 && next < total) move(comicPage(next, per, total), 0);
+      if (next >= 0 && next < total) move(comicPage(next, per, total), 0, 0, next + per >= total);
     },
     [start, per, total, move],
   );
   const zoomed = settings.zoom > 100;
   const gestures = useTurn({ turn, rtl: settings.rtl, swipe: !zoomed, blocked: open });
-  const close = useCallback(() => setOpen(false), []);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    settingsButton.current?.focus();
+  }, []);
 
   // 확대해서 볼 때는 새 쪽의 읽기 시작하는 모서리부터 보여 준다.
   const stage = useRef<HTMLDivElement>(null);
@@ -99,7 +103,7 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
   return (
     <div className={styles.reader} style={{ background: bg, color: chrome(bg, "#14120f") }}>
       <ReaderBar title={work.title}>
-        <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button ref={settingsButton} aria-expanded={open} onClick={() => setOpen(!open)}>
           설정
         </button>
       </ReaderBar>

@@ -34,3 +34,9 @@ test("문단 안 위치는 0 이상 1 미만, 없으면 남기지 않는다", ()
   expect(clampPosition(text, { block: 3 })).not.toHaveProperty("offset");
   expect(clampPosition(comic, { offset: 0.5 })).not.toHaveProperty("offset");
 });
+
+test("다 읽음 표시는 참일 때만 남긴다", () => {
+  expect(clampPosition(text, { done: true }).done).toBe(true);
+  expect(clampPosition(comic, { done: true }).done).toBe(true);
+  expect(clampPosition(text, { done: false })).not.toHaveProperty("done");
+});

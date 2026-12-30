@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReaderBar from "@/components/ReaderBar";
 import { usePages } from "@/components/usePages";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTurn } from "@/components/useTurn";
 import { isOrnament } from "@/lib/works/opening";
-import { atSpread, spreadAt, spreadOf, type At } from "@/lib/works/pages";
+import { atSpread, onSpread, spreadAt, spreadOf, type At } from "@/lib/works/pages";
 import type { Position } from "@/lib/works/position";
 import { chrome, defaults, recolor, toSettings, type ReaderSettings } from "@/lib/works/reader";
 import type { Work } from "@/lib/works/schema";
@@ -15,8 +15,11 @@ import SettingsPanel, { Backgrounds, Choices, Inks, Range } from "./SettingsPane
 import styles from "./Viewer.module.css";
 
 type Loaded = { key: string; blocks?: string[]; failed?: boolean };
-// 사용자가 마지막으로 넘긴 자리. end는 앞 장의 끝으로 되넘긴 경우
-type Here = At & { jumps: number; chapter: number; end?: boolean };
+// 사용자가 마지막으로 넘긴 자리
+type Here = At & { jumps: number; chapter: number };
+
+// 어느 장에서든 마지막 문단의 끝을 가리키는 자리
+const chapterEnd: At = { block: 100_000, offset: 0.9999 };
 
 const fonts = {
   serif: "var(--font-body)",
@@ -64,48 +67,62 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
   let last = 0;
   if (pages && position) {
     last = spreadOf(pages.count - 1, pages.per);
-    spread = current?.end ? last : spreadAt(pages.starts, pages.count, pages.per, current ?? position);
+    spread = spreadAt(pages.starts, pages.ends, pages.count, pages.per, current ?? position);
   }
 
+  const lastChapter = work.chapters.length - 1;
   const show = useCallback(
     (next: number) => {
       if (!pages || chapter === undefined) return;
-      const at = atSpread(pages.starts, next, pages.per, pages.count);
+      const at = atSpread(pages.starts, pages.ends, next, pages.per, pages.count);
       setHere({ ...at, jumps, chapter });
-      move(chapter, at.block, at.offset);
+      move(chapter, at.block, at.offset, chapter === lastChapter && next === spreadOf(pages.count - 1, pages.per));
     },
-    [pages, chapter, jumps, move],
+    [pages, chapter, jumps, move, lastChapter],
   );
 
-  // 앞 장의 끝으로 왔으면 그 자리를 저장한다.
-  const atEnd = !!current?.end;
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (atEnd && pages) show(last);
-  }, [atEnd, pages, last, show]);
-
   const go = useCallback(
-    (next: number, end = false) => {
-      setHere({ block: 0, jumps, chapter: next, end });
-      move(next, 0);
+    (next: number, at: At = { block: 0 }) => {
+      setHere({ ...at, jumps, chapter: next });
+      move(next, at.block, at.offset);
     },
     [jumps, move],
   );
 
+  // 다른 쪽에 있는 낱말을 "페이지에서 찾기"로 찾으면 화면이 저절로 옮겨 간다. 그 쪽으로 넘긴 것으로 친다.
+  const step = pages?.step ?? 0;
+  useLayoutEffect(() => {
+    if (view.current && step) view.current.scrollLeft = spread * step;
+  }, [spread, step]);
+  const onScroll = useCallback(() => {
+    const box = view.current;
+    if (!box || !step || Math.abs(box.scrollLeft - spread * step) <= 2) return;
+    const found = Math.min(last, Math.max(0, Math.floor((box.scrollLeft + box.clientWidth / 2) / step)));
+    box.scrollLeft = found * step;
+    if (found !== spread) show(found);
+  }, [step, spread, last, show]);
+
+  // 화면에 보이지 않는 문단은 낭독기가 읽지 않게 한다.
+  const visible = pages ? new Set(onSpread(pages.starts, pages.ends, spread, pages.per)) : null;
+
   const first = chapter === 0 && spread === 0;
-  const final = chapter === work.chapters.length - 1 && spread === last;
+  const final = chapter === lastChapter && spread === last;
   const turn = useCallback(
     (step: -1 | 1) => {
       if (!pages || chapter === undefined) return;
       const next = spread + step;
       if (next >= 0 && next <= last) show(next);
-      else if (step > 0 && chapter < work.chapters.length - 1) go(chapter + 1);
-      else if (step < 0 && chapter > 0) go(chapter - 1, true);
+      else if (step > 0 && chapter < lastChapter) go(chapter + 1);
+      else if (step < 0 && chapter > 0) go(chapter - 1, chapterEnd);
     },
-    [pages, chapter, spread, last, show, go, work.chapters.length],
+    [pages, chapter, spread, last, show, go, lastChapter],
   );
   const gestures = useTurn({ turn, blocked: open });
-  const close = useCallback(() => setOpen(false), []);
+  const settingsButton = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    settingsButton.current?.focus();
+  }, []);
   const many = work.chapters.length > 1;
 
   return (
@@ -127,14 +144,14 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
             ))}
           </select>
         )}
-        <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button ref={settingsButton} aria-expanded={open} onClick={() => setOpen(!open)}>
           설정
         </button>
       </ReaderBar>
       <div className={styles.main}>
         <div className={styles.stage} {...gestures}>
           <div className={styles.book} style={{ maxWidth: settings.width, paddingInline: settings.margin }}>
-            <div className={styles.window} ref={view}>
+            <div className={styles.window} ref={view} onScroll={onScroll}>
               <div
                 ref={flow}
                 className={styles.flow}
@@ -146,29 +163,29 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
                   lineHeight: settings.height,
                   letterSpacing: `${settings.spacing}em`,
                   textAlign: settings.justify ? "justify" : "start",
-                  transform: pages ? `translateX(${-spread * pages.step}px)` : undefined,
                   visibility: pages ? undefined : "hidden",
                 }}
               >
                 {blocks && (
                   <>
                     {chapter === 0 && (
-                      <header className={styles.title}>
+                      <header className={styles.title} aria-hidden={spread > 0}>
                         <span className="caption">
                           {work.author} · {work.firstPublished}
                         </span>
                         <h1>{work.title}</h1>
                       </header>
                     )}
-                    {many && <h2>{work.chapters[chapter!].title}</h2>}
+                    {many && <h2 aria-hidden={spread > 0}>{work.chapters[chapter!].title}</h2>}
                     {blocks.map((block, i) => (
-                      <p key={i} data-index={i} className={isOrnament(block) ? styles.ornament : undefined}>
+                      <p key={i} data-index={i} aria-hidden={visible ? !visible.has(i) : undefined} className={isOrnament(block) ? styles.ornament : undefined}>
                         {block}
                       </p>
                     ))}
                   </>
                 )}
               </div>
+              {pages && <span className={styles.end} style={{ left: (last + 1) * pages.step - 2 * settings.margin - 1 }} />}
             </div>
             {!blocks && (
               <p className={styles.notice}>

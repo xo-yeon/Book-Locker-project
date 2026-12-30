@@ -77,10 +77,17 @@
   height: 100%;
   margin: 0 auto;
 }
+/* 쪽은 scrollLeft로 넘긴다. 그래야 "페이지에서 찾기"가 다른 쪽에도 닿는다. */
 .window {
+  position: relative;
   height: 100%;
   overflow: hidden;
-  overflow: clip;
+}
+.end {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
 }
 /* 높이를 채운 단을 옆으로 이어 붙인다. 단 수와 간격은 usePages가 정한다. */
 .flow {
@@ -88,6 +95,7 @@
   column-count: 1;
   column-fill: auto;
   overflow-wrap: break-word;
+  -webkit-hyphens: auto;
   hyphens: auto;
 }
 .flow p {

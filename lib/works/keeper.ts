@@ -12,12 +12,12 @@ interface Options {
     write(key: string, value: Position): void;
     remove(key: string): void;
   };
-  save(chapter: number, block: number, offset?: number): Promise<unknown>;
+  save(chapter: number, block: number, offset?: number, done?: boolean): Promise<unknown>;
   load(): Promise<Position | null>;
   now?: () => number;
 }
 
-const same = (a: Position, b: Position) => a.chapter === b.chapter && a.block === b.block && (a.offset ?? 0) === (b.offset ?? 0);
+const same = (a: Position, b: Position) => a.chapter === b.chapter && a.block === b.block && (a.offset ?? 0) === (b.offset ?? 0) && !!a.done === !!b.done;
 
 export function createPositionKeeper({ work, uid, server, detached, store, save, load, now = Date.now }: Options) {
   const guestKey = `pos:guest:${work.slug}`;
@@ -33,10 +33,11 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
 
   function schedule() {
     cancel();
-    const { chapter, block, offset } = current;
+    const { chapter, block, offset, done } = current;
     const run = () => {
       pending = null;
-      (offset ? save(chapter, block, offset) : save(chapter, block)).catch(() => {});
+      const sent = done ? save(chapter, block, offset ?? 0, true) : offset ? save(chapter, block, offset) : save(chapter, block);
+      sent.catch(() => {});
     };
     pending = { timer: setTimeout(run, 1000), run };
   }
@@ -60,9 +61,9 @@ export function createPositionKeeper({ work, uid, server, detached, store, save,
     },
 
     // 위치가 바뀌었으면 새 위치를, 아니면 null을 돌려준다.
-    move(chapter: number, block: number, offset?: number): Position | null {
-      if (same(current, { chapter, block, offset, updatedAt: 0 })) return null;
-      current = clampPosition(work, { chapter, block, offset, updatedAt: now() });
+    move(chapter: number, block: number, offset?: number, done?: boolean): Position | null {
+      if (same(current, { chapter, block, offset, done, updatedAt: 0 })) return null;
+      current = clampPosition(work, { chapter, block, offset, done, updatedAt: now() });
       if (detached) return current;
       store.write(key, current);
       if (uid) schedule();

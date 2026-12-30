@@ -57,14 +57,14 @@
   border-left: 1px solid var(--rule);
 }
 /* 여러 문단일 때도 따옴표 대신 주홍 선으로 인용을 알린다. */
-.right blockquote {
-  padding-left: 18px;
-  border-left: 2px solid var(--accent);
+.quote {
+  min-height: 262px;
 }
 .right blockquote {
   display: -webkit-box;
   margin: 20px 0 0;
-  padding-block: 0;
+  padding: 0 0 0 18px;
+  border-left: 2px solid var(--accent);
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 6;
@@ -93,6 +93,9 @@
     padding: 24px 0 28px;
     border-left: 0;
     border-top: 1px solid var(--rule);
+  }
+  .quote {
+    min-height: 155px;
   }
   .right blockquote {
     -webkit-line-clamp: 4;

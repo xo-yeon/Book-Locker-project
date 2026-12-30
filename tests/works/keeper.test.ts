@@ -89,3 +89,12 @@ test("위치를 확인하는 동안 넘긴 쪽도 저장하고, 늦게 온 서�
   vi.runAllTimers();
   expect(save).toHaveBeenLastCalledWith(2, 0);
 });
+
+test("같은 자리라도 다 읽음이 달라지면 저장한다", () => {
+  const keeper = make({ uid: "a" });
+  keeper.start();
+  keeper.move(2, 0);
+  expect(keeper.move(2, 0, 0, true)).toMatchObject({ done: true });
+  vi.runAllTimers();
+  expect(save).toHaveBeenLastCalledWith(2, 0, 0, true);
+});

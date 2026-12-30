@@ -6,7 +6,8 @@ import { getSessionUser } from "@/lib/auth/session";
 import { STATUS_LABELS, type ShelfItem } from "@/lib/library/schema";
 import { listShelf } from "@/lib/library/store";
 import { catalog, getWork } from "@/lib/works/catalog";
-import { getPosition, listReadingSlugs } from "@/lib/works/store";
+import { isFinished } from "@/lib/works/progress";
+import { listReading } from "@/lib/works/store";
 
 export default async function HomePage() {
   const user = await getSessionUser();
@@ -19,10 +20,15 @@ export default async function HomePage() {
         return [];
       })
     : [];
-  const slugs = user ? await listReadingSlugs(user.uid).catch(() => []) : [];
-  const reading = slugs.map(getWork).filter((work) => work !== undefined);
+  const recent = user ? await listReading(user.uid).catch(() => []) : [];
+  // 다 읽은 작품은 이어 읽기에서 뺀다.
+  const unfinished = recent.flatMap(({ slug, position }) => {
+    const work = getWork(slug);
+    return work && !isFinished(work, position) ? [{ work, position }] : [];
+  });
+  const reading = unfinished.map((item) => item.work);
   const current = reading[0];
-  const position = user && current ? await getPosition(user.uid, current.slug).catch(() => null) : null;
+  const position = unfinished[0]?.position ?? null;
   const featured = current ?? getWork("dongbaek") ?? catalog[0];
   const korean = catalog.filter((work) => work.kind === "text" && work.lang === "ko");
   const rows = (["reading", "want"] as const)

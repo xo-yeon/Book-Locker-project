@@ -23,7 +23,9 @@ export function useTurn({
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
-      const step = turnFor({ key: event.key }, rtl);
+      // 단추나 링크 위의 스페이스는 누르기다.
+      if (event.key === " " && event.target instanceof Element && event.target.closest("button, a")) return;
+      const step = turnFor({ key: event.key, shift: event.shiftKey }, rtl);
       if (step) {
         event.preventDefault();
         turn(step);

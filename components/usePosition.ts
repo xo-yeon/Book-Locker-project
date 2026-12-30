@@ -29,7 +29,7 @@ export function usePosition(work: Work, server: Position | null) {
       server,
       detached: !uid && signedIn.current ? (last.current ?? undefined) : undefined,
       store,
-      save: (chapter, block, offset) => savePosition(work.slug, chapter, block, offset),
+      save: (chapter, block, offset, done) => savePosition(work.slug, chapter, block, offset, done),
       load: () => loadPosition(work.slug),
     });
     keeper.current = next;
@@ -37,7 +37,8 @@ export function usePosition(work: Work, server: Position | null) {
     setPosition(last.current);
 
     const check = () => {
-      if (document.visibilityState !== "visible") return;
+      // 화면을 가리거나 탭을 닫으면 1초를 기다리지 않고 바로 올린다.
+      if (document.visibilityState !== "visible") return next.flush();
       next.refresh().then((remote) => {
         if (!remote || keeper.current !== next) return;
         last.current = remote;
@@ -47,15 +48,17 @@ export function usePosition(work: Work, server: Position | null) {
     };
     document.addEventListener("visibilitychange", check);
     window.addEventListener("focus", check);
+    window.addEventListener("pagehide", next.flush);
     return () => {
+      window.removeEventListener("pagehide", next.flush);
       document.removeEventListener("visibilitychange", check);
       window.removeEventListener("focus", check);
       next.flush();
     };
   }, [work, server, uid]);
 
-  const move = useCallback((chapter: number, block: number, offset?: number) => {
-    const next = keeper.current?.move(chapter, block, offset);
+  const move = useCallback((chapter: number, block: number, offset?: number, done?: boolean) => {
+    const next = keeper.current?.move(chapter, block, offset, done);
     if (!next) return;
     last.current = next;
     setPosition(next);

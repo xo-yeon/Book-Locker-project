@@ -143,14 +143,17 @@
 
 .title,
 .author {
+  display: -webkit-box;
   margin: 10px 0 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
   font-size: 14px;
   font-weight: 400;
 }
 .author {
+  -webkit-line-clamp: 1;
   margin-top: 0;
   font-size: 12px;
   font-weight: 300;

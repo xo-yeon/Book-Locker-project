@@ -24,6 +24,8 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 300;
+  /* Cormorant의 옛날식 숫자는 10이 IO로 보인다. */
+  font-variant-numeric: lining-nums;
 }
 h1,
 h2,
@@ -140,6 +142,13 @@ ul {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* 윗줄과 본문의 폭을 맞춘다. */
+@media (max-width: 900px) {
+  .page {
+    padding-inline: 18px;
+  }
 }
 
 @media (max-width: 770px) {

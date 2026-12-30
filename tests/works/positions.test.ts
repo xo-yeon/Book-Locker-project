@@ -34,3 +34,8 @@ test("문단 안 위치도 저장한다", async () => {
   await service(user, "dongbaek", 0, 3, 0.5);
   expect(save).toHaveBeenCalledWith("me", "dongbaek", { chapter: 0, block: 3, offset: 0.5, updatedAt: expect.any(Number) });
 });
+
+test("다 읽음도 저장한다", async () => {
+  await service(user, "dongbaek", 1, 3, 0, true);
+  expect(save).toHaveBeenCalledWith("me", "dongbaek", { chapter: 1, block: 3, done: true, updatedAt: expect.any(Number) });
+});
