@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { readerTop, scrollToIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTopIndex } from "@/components/useTopIndex";
@@ -45,7 +46,7 @@ function Page({ work, index, zoom }: { work: Work; index: number; zoom: number }
 }
 
 export default function ComicViewer({ work, saved }: { work: Work; saved: Position | null }) {
-  const [position, move] = usePosition(work, saved);
+  const [position, move, jumps] = usePosition(work, saved);
   const [settings, set] = useStored("reader:comic", { scroll: false, rtl: false, zoom: 100 });
   const page = position?.chapter;
   const last = work.pages.length - 1;
@@ -64,14 +65,40 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
     return () => window.removeEventListener("keydown", onKey);
   }, [page, settings.scroll, settings.rtl, go]);
 
-  // 세로 스크롤로 바꾸거나 처음 열면 읽던 쪽으로 옮긴다.
+  // 세로 스크롤로 바꾸거나 처음 열거나 다른 기기의 위치를 받으면 읽던 쪽으로 옮긴다.
+  const seen = useRef(0);
   useEffect(() => {
+    if (jumps !== seen.current) {
+      seen.current = jumps;
+      jumped.current = false;
+    }
     if (!settings.scroll) jumped.current = false;
     else if (page !== undefined && !jumped.current) {
       jumped.current = true;
-      document.querySelector(`[data-index="${page}"]`)?.scrollIntoView();
+      scrollToIndex(page);
     }
-  }, [settings.scroll, page]);
+  }, [settings.scroll, page, jumps]);
+
+  // 한 장씩 볼 때는 새 쪽의 위부터 보여 준다.
+  useLayoutEffect(() => {
+    if (page === undefined || settings.scroll) return;
+    const top = document.querySelector("[data-index]")?.getBoundingClientRect().top;
+    if (top !== undefined && top < readerTop()) scrollToIndex(page);
+  }, [page, settings.scroll]);
+
+  // 확대 비율을 바꿔도 읽던 쪽에 머문다.
+  const anchor = useRef(false);
+  useLayoutEffect(() => {
+    if (anchor.current && page !== undefined) scrollToIndex(page);
+    anchor.current = false;
+    // 확대를 눌렀을 때만 옮긴다.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.zoom]);
+
+  function zoom(change: number) {
+    anchor.current = settings.scroll;
+    set({ zoom: settings.zoom + change });
+  }
 
   useTopIndex(settings.scroll && page !== undefined, go);
 
@@ -98,17 +125,17 @@ export default function ComicViewer({ work, saved }: { work: Work; saved: Positi
   );
 
   return (
-    <div>
-      <div className={styles.bar}>
+    <div className={styles.light}>
+      <div className={`${styles.bar} ${styles.sticky}`} data-reader-bar>
         <button onClick={() => set({ scroll: !settings.scroll })}>{settings.scroll ? "한 장씩 보기" : "세로 스크롤"}</button>
         {!settings.scroll && (
           <button onClick={() => set({ rtl: !settings.rtl })}>{settings.rtl ? "오른쪽→왼쪽" : "왼쪽→오른쪽"}</button>
         )}
-        <button disabled={settings.zoom <= 50} onClick={() => set({ zoom: settings.zoom - 25 })}>
+        <button disabled={settings.zoom <= 50} onClick={() => zoom(-25)}>
           축소
         </button>
         <span>{settings.zoom}%</span>
-        <button disabled={settings.zoom >= 250} onClick={() => set({ zoom: settings.zoom + 25 })}>
+        <button disabled={settings.zoom >= 250} onClick={() => zoom(25)}>
           확대
         </button>
       </div>

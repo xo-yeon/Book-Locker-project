@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { scrollToIndex } from "@/components/readerScroll";
 import { usePosition } from "@/components/usePosition";
 import { useStored } from "@/components/useStored";
 import { useTopIndex } from "@/components/useTopIndex";
@@ -11,7 +12,7 @@ import styles from "./Viewer.module.css";
 type Loaded = { key: string; blocks?: string[]; failed?: boolean };
 
 export default function TextViewer({ work, saved }: { work: Work; saved: Position | null }) {
-  const [position, move] = usePosition(work, saved);
+  const [position, move, jumps] = usePosition(work, saved);
   const [settings, set] = useStored("reader:text", { size: 18, height: 1.9, dark: false });
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded>({ key: "" });
@@ -35,12 +36,30 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
 
   const ready = loaded.key === key && !!loaded.blocks;
 
-  // 처음 열 때만 읽던 문단으로 옮긴다.
+  // 처음 열 때와 다른 기기의 위치를 받았을 때만 읽던 문단으로 옮긴다.
+  const seen = useRef(0);
   useEffect(() => {
+    if (jumps !== seen.current) {
+      seen.current = jumps;
+      restore.current = true;
+    }
     if (!ready || !restore.current) return;
     restore.current = false;
-    if (position?.block) document.querySelector(`[data-index="${position.block}"]`)?.scrollIntoView();
-  }, [ready, position?.block]);
+    if (position?.block) scrollToIndex(position.block);
+    else if (jumps) window.scrollTo(0, 0);
+  }, [ready, position?.block, jumps]);
+
+  // 글자 크기나 줄 간격을 바꿔도 읽던 문단에 머문다.
+  const anchor = useRef(0);
+  useLayoutEffect(() => {
+    if (anchor.current) scrollToIndex(anchor.current);
+    anchor.current = 0;
+  }, [settings.size, settings.height]);
+
+  function resize(change: { size?: number; height?: number }) {
+    anchor.current = position?.block ?? 0;
+    set(change);
+  }
 
   const onTop = useCallback((block: number) => chapter !== undefined && move(chapter, block), [chapter, move]);
   useTopIndex(ready, onTop);
@@ -75,14 +94,14 @@ export default function TextViewer({ work, saved }: { work: Work; saved: Positio
 
   return (
     <div className={settings.dark ? styles.dark : styles.light}>
-      <div className={styles.bar}>
-        <button disabled={settings.size <= 14} onClick={() => set({ size: settings.size - 2 })}>
+      <div className={`${styles.bar} ${styles.sticky}`} data-reader-bar>
+        <button disabled={settings.size <= 14} onClick={() => resize({ size: settings.size - 2 })}>
           가-
         </button>
-        <button disabled={settings.size >= 30} onClick={() => set({ size: settings.size + 2 })}>
+        <button disabled={settings.size >= 30} onClick={() => resize({ size: settings.size + 2 })}>
           가+
         </button>
-        <button onClick={() => set({ height: settings.height >= 2.3 ? 1.5 : settings.height + 0.4 })}>줄 간격</button>
+        <button onClick={() => resize({ height: settings.height >= 2.3 ? 1.5 : settings.height + 0.4 })}>줄 간격</button>
         <button onClick={() => set({ dark: !settings.dark })}>{settings.dark ? "밝게" : "어둡게"}</button>
       </div>
       {work.chapters.length > 1 && nav}
